@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gochar (Transits) — AstroChat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="astrologyCore.js"></script>
+<script src="locationPicker.js"></script>
+<script>
+  tailwind.config={darkMode:"class",theme:{extend:{
+    colors:{
+      "surface-container-lowest":"#0e0e14","surface-container-low":"#1b1b22","surface-container":"#1f1f26",
+      "surface-container-high":"#2a2930","surface-container-highest":"#35343b","surface":"#131319",
+      "background":"#131319","on-surface":"#e4e1ea","primary":"#ffb693","primary-container":"#ff6b00",
+      "tertiary":"#9ccaff","tertiary-fixed-dim":"#9ccaff","outline":"#a98a7d","outline-variant":"#5a4136","error":"#ffb4ab"
+    },
+    fontFamily:{headline:["Space Grotesk"],body:["Space Grotesk"],label:["Space Grotesk"]},
+    borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},
+  }}}
+</script>
+<style>
+  body{font-family:'Space Grotesk',sans-serif;background:#131319;}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  @keyframes orbitPulse{0%,100%{opacity:0.3;transform:scale(1);}50%{opacity:0.7;transform:scale(1.05);}}
+  .animate-fade-in{animation:fadeInUp 0.5s ease-out both;}
+  .orbit-ring{animation:spin 60s linear infinite;}
+  .orbit-ring-slow{animation:spin 120s linear infinite reverse;}
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(0.7) sepia(1) hue-rotate(-10deg) saturate(3);cursor:pointer;}
+  ::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:#131319;}::-webkit-scrollbar-thumb{background:#ff6b00;border-radius:2px;}
+  input[type="range"]{-webkit-appearance:none;background:transparent;cursor:pointer;}
+  input[type="range"]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#ff6b00,#9ccaff);border-radius:2px;}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#ff6b00;margin-top:-5.5px;box-shadow:0 0 10px rgba(255,107,0,0.5);transition:transform 0.15s;}
+  input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.3);}
+  .transit-row{animation:fadeInUp 0.3s ease-out both;}
+</style>
+</head>
+<body class="text-[#e4e1ea] min-h-screen pb-24 overflow-x-hidden">
+
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center px-6 py-4 w-full z-50 bg-[#131319] border-b border-orange-500/10 shadow-[0px_0px_20px_rgba(255,107,0,0.08)] sticky top-0">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-orange-500">auto_awesome</span>
+    <h1 class="tracking-tight text-sm uppercase font-bold">AstroChat</h1>
+  </div>
+  <div class="text-orange-500 font-bold tracking-widest text-lg uppercase hidden md:block" id="header-page-title"></div>
+  <div class="flex gap-2">
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">share</button>
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">download</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 md:px-8 py-8 mb-24">
+
+  <!-- Input & Title -->
+  <section class="mb-8 animate-fade-in">
+    <div class="bg-[#1b1b22] p-5 border-l-2 border-[#ff6b00]">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="w-2 h-2 bg-[#ff6b00] rounded-full animate-pulse"></span>
+        <span class="text-[10px] tracking-[0.2em] text-[#9ccaff] font-bold uppercase">Natal Birth Data — For Transit Analysis</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Name</label>
+          <input id="input-name" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm uppercase" type="text" value="ARYAN SHARMA"/>
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Date</label>
+          <input id="input-dob" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm" type="date" value="1992-10-14"/>
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Time</label>
+          <input id="input-tob" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm" type="time" value="08:42"/>
+        </div>
+        <div>
+          <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Place</label>
+          <div id="loc-picker"></div>
+        </div>
+        <div class="flex items-end">
+          <button onclick="calculate()" class="w-full bg-[#ff6b00] text-[#572000] py-3 font-bold tracking-wider text-xs uppercase flex items-center justify-center gap-2 rounded-sm hover:brightness-110 active:scale-[0.97] transition-all">
+            <span class="material-symbols-outlined text-sm">autorenew</span>Analyze
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero Title -->
+  <section class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-8 animate-fade-in" style="animation-delay:0.1s">
+    <div class="md:col-span-8">
+      <h2 class="text-4xl md:text-5xl font-black tracking-tighter uppercase leading-none">
+        Gochar<br/><span class="text-[#ff6b00]">Transit Engine</span>
+      </h2>
+      <p class="text-slate-500 mt-2 font-light">Current planetary transits relative to your natal Moon sign. Drag the timeline to explore past and future transits.</p>
+    </div>
+    <div class="md:col-span-4 flex flex-col items-end gap-2">
+      <div class="bg-[#2a2930] px-4 py-3 border-r-2 border-[#ff6b00] text-right rounded-sm">
+        <p class="text-[10px] uppercase tracking-widest text-slate-500">Current Transit Date</p>
+        <p id="transit-date" class="text-xl font-bold text-[#ffb693]">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline Scrubber -->
+  <section class="bg-[#1b1b22] p-5 rounded-sm mb-8 animate-fade-in" style="animation-delay:0.15s">
+    <div class="flex justify-between items-center mb-4">
+      <span class="text-[10px] tracking-widest text-slate-500 uppercase font-bold">Temporal Navigation</span>
+      <div class="flex gap-2">
+        <button onclick="shiftTimeline(-1)" class="w-8 h-8 flex items-center justify-center border border-slate-700 text-slate-400 hover:text-[#ff6b00] hover:border-[#ff6b00]/50 transition-all rounded-sm">
+          <span class="material-symbols-outlined text-sm">chevron_left</span>
+        </button>
+        <button onclick="resetTimeline()" class="px-3 py-1 border border-[#ff6b00]/40 text-[10px] text-[#ff6b00] uppercase font-bold tracking-widest hover:bg-[#ff6b00]/10 transition-all rounded-sm">Today</button>
+        <button onclick="shiftTimeline(1)" class="w-8 h-8 flex items-center justify-center border border-slate-700 text-slate-400 hover:text-[#ff6b00] hover:border-[#ff6b00]/50 transition-all rounded-sm">
+          <span class="material-symbols-outlined text-sm">chevron_right</span>
+        </button>
+      </div>
+    </div>
+    <div class="relative px-2">
+      <input id="timeline-scrubber" class="w-full" max="100" min="0" type="range" value="50" oninput="updateTransits(this.value)"/>
+      <div class="flex justify-between mt-3">
+        <span id="tl-start" class="text-[10px] font-mono text-slate-600">—</span>
+        <span id="tl-current" class="text-[10px] font-mono text-[#ff6b00] font-bold">—</span>
+        <span id="tl-end" class="text-[10px] font-mono text-slate-600">—</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+    <!-- Orbital Visualization -->
+    <div class="lg:col-span-5 bg-[#0e0e14] border border-[#5a4136]/20 p-6 flex items-center justify-center relative min-h-[420px] animate-fade-in overflow-hidden" style="animation-delay:0.2s">
+      <!-- Dot grid background -->
+      <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle at 2px 2px,#9ccaff 0.5px,transparent 0);background-size:24px 24px;"></div>
+      
+      <div class="relative w-72 h-72 flex items-center justify-center">
+        <!-- Outer orbit ring -->
+        <div class="absolute inset-0 rounded-full border border-[#9ccaff]/10 orbit-ring-slow"></div>
+        <div class="absolute inset-3 rounded-full border border-[#ff6b00]/10 orbit-ring"></div>
+        <div class="absolute inset-8 rounded-full border border-slate-800"></div>
+        
+        <!-- House divisions -->
+        <div class="absolute h-full w-[1px] bg-slate-800/50"></div>
+        <div class="absolute h-[1px] w-full bg-slate-800/50"></div>
+        <div class="absolute h-full w-[1px] bg-slate-800/30 rotate-45"></div>
+        <div class="absolute h-full w-[1px] bg-slate-800/30 -rotate-45"></div>
+        
+        <!-- Planet indicators (dynamically positioned) -->
+        <div id="orbit-planets"></div>
+        
+        <!-- Center info -->
+        <div class="text-center z-10 bg-[#0e0e14]/80 px-4 py-3 rounded-sm">
+          <p class="text-[9px] uppercase tracking-widest text-slate-500">Focal Rashi</p>
+          <p id="focal-sign" class="text-2xl font-black">—</p>
+          <p id="focal-sign-hi" class="text-[9px] uppercase tracking-widest text-[#ff6b00] font-bold">—</p>
+        </div>
+      </div>
+      
+      <div class="absolute bottom-4 left-4 flex items-center gap-2">
+        <div class="w-2 h-[1px] bg-[#ff6b00]"></div>
+        <span class="text-[9px] uppercase text-slate-500 font-bold">From Moon Sign</span>
+      </div>
+    </div>
+
+    <!-- Transit Table -->
+    <div class="lg:col-span-7 animate-fade-in" style="animation-delay:0.25s">
+      <div class="bg-[#2a2930] px-5 py-3 flex justify-between items-center border-b border-white/5 mb-1">
+        <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Current Transit Positions</span>
+        <span id="transit-count" class="text-[10px] text-slate-500 font-mono">9 GRAHAS</span>
+      </div>
+      <div class="space-y-px" id="transit-table">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Transit Impact Summary -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-5 animate-fade-in" style="animation-delay:0.3s">
+    <div id="transit-summary" class="bg-[#35343b]/30 p-6 border-t-4 border-[#ff6b00]">
+      <div class="flex justify-between items-start mb-4">
+        <h4 class="text-lg font-bold uppercase tracking-widest text-[#ffb693]">Transit Summary</h4>
+        <span class="material-symbols-outlined text-[#ff6b00]">analytics</span>
+      </div>
+      <p id="summary-text" class="text-slate-300 leading-relaxed font-light text-sm">Configure birth details and navigate the timeline to see transit analysis.</p>
+    </div>
+    <div class="bg-[#35343b]/30 p-6 border-t-4 border-[#9ccaff]">
+      <div class="flex justify-between items-start mb-4">
+        <h4 class="text-lg font-bold uppercase tracking-widest text-[#9ccaff]">Sade Sati Check</h4>
+        <span class="material-symbols-outlined text-[#9ccaff]">shield</span>
+      </div>
+      <div id="sade-sati-info" class="text-sm text-slate-300 leading-relaxed font-light">—</div>
+    </div>
+  </section>
+</main>
+
+<!-- Ambient -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
+  <div class="absolute top-[10%] left-[5%] w-[400px] h-[400px] bg-[#ff6b00]/5 blur-[120px] rounded-full"></div>
+  <div class="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-[#9ccaff]/5 blur-[150px] rounded-full"></div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 md:px-4 pb-4 pt-2 bg-[#131319]/90 backdrop-blur-xl border-t border-white/5" id="global-bottom-nav">
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="janma.html" href="janma.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">brightness_low</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">KUNDLI</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="varga.html" href="varga.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">timelapse</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">DASHA</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="gochar.html" href="gochar.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">explore</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">GOCHAR</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="matching.html" href="matching.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">join_inner</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">MATCHING</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="archive.html" href="archive.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">inventory_2</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">ARCHIVE</span></a>
+</nav>
+
+<script src="nav.js"></script>
+<script>
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let natalChart = null;
+let currentTransitDate = new Date();
+
+function calculate() {
+  const name = document.getElementById('input-name').value;
+  const dob = document.getElementById('input-dob').value;
+  const tob = document.getElementById('input-tob').value;
+  const loc = getSelectedLocation('loc-picker');
+  natalChart = generateChart(name, dob, tob, loc.name, loc);
+  
+  // Reset to today
+  resetTimeline();
+}
+
+function resetTimeline() {
+  document.getElementById('timeline-scrubber').value = 50;
+  updateTransits(50);
+}
+
+function shiftTimeline(dir) {
+  const scrubber = document.getElementById('timeline-scrubber');
+  const newVal = Math.max(0, Math.min(100, parseInt(scrubber.value) + dir * 5));
+  scrubber.value = newVal;
+  updateTransits(newVal);
+}
+
+function updateTransits(val) {
+  if (!natalChart) return;
+  val = parseInt(val);
+  
+  // Map 0-100 to a 3-year window (current year ± 1.5 years)
+  const now = new Date();
+  const centerMs = now.getTime();
+  const rangeMs = 3 * 365.25 * 24 * 3600 * 1000; // 3 years
+  const offsetMs = ((val - 50) / 50) * (rangeMs / 2);
+  const transitDate = new Date(centerMs + offsetMs);
+  currentTransitDate = transitDate;
+  
+  const dateStr = `${transitDate.getFullYear()}-${String(transitDate.getMonth()+1).padStart(2,'0')}-${String(transitDate.getDate()).padStart(2,'0')}`;
+  const displayDate = `${String(transitDate.getDate()).padStart(2,'0')} ${MONTHS[transitDate.getMonth()].toUpperCase()} ${transitDate.getFullYear()}`;
+  
+  document.getElementById('transit-date').textContent = displayDate;
+  document.getElementById('tl-current').textContent = displayDate;
+  
+  const startDate = new Date(centerMs - rangeMs/2);
+  const endDate = new Date(centerMs + rangeMs/2);
+  document.getElementById('tl-start').textContent = `${MONTHS[startDate.getMonth()]} ${startDate.getFullYear()}`;
+  document.getElementById('tl-end').textContent = `${MONTHS[endDate.getMonth()]} ${endDate.getFullYear()}`;
+  
+  // Generate transit chart for the selected date
+  const transitChart = generateChart('TRANSIT', dateStr, '12:00', natalChart.place || 'Delhi', natalChart.location);
+  
+  // Moon's sign from natal chart (for house analysis)
+  const natalMoon = natalChart.planets.find(p => p.id === 'Mo');
+  const natalMoonSign = natalMoon.signIndex;
+  
+  // Update focal sign
+  document.getElementById('focal-sign').textContent = RASHI[natalMoonSign].en.toUpperCase();
+  document.getElementById('focal-sign-hi').textContent = RASHI[natalMoonSign].hi;
+  
+  // Transit table
+  const table = document.getElementById('transit-table');
+  table.innerHTML = '';
+  
+  const planetIcons = {
+    'Su':'brightness_7','Mo':'dark_mode','Ma':'local_fire_department','Me':'psychology',
+    'Ju':'auto_awesome','Ve':'favorite','Sa':'shield','Ra':'blur_on','Ke':'blur_on'
+  };
+  const planetColors = {
+    'Su':'text-yellow-400','Mo':'text-slate-300','Ma':'text-red-400','Me':'text-emerald-400',
+    'Ju':'text-amber-400','Ve':'text-pink-300','Sa':'text-slate-400','Ra':'text-indigo-400','Ke':'text-orange-400'
+  };
+  
+  transitChart.planets.forEach((tp, i) => {
+    const houseFromMoon = ((tp.signIndex - natalMoonSign + 12) % 12) + 1;
+    const isRetro = tp.isRetrograde;
+    
+    // Determine transit impact
+    let impact = 'Neutral';
+    let impactColor = 'text-slate-400';
+    const beneficHouses = [1, 2, 5, 9, 11];
+    const maleficHouses = [6, 8, 12];
+    if (beneficHouses.includes(houseFromMoon)) { impact = 'Favorable'; impactColor = 'text-emerald-400'; }
+    else if (maleficHouses.includes(houseFromMoon)) { impact = 'Challenging'; impactColor = 'text-red-400'; }
+    else { impact = 'Mixed'; impactColor = 'text-amber-400'; }
+    
+    const row = document.createElement('div');
+    row.className = `transit-row grid grid-cols-12 gap-2 px-4 py-3 bg-[#1b1b22] hover:bg-[#2a2930] transition-colors items-center border-b border-white/3`;
+    row.style.animationDelay = `${i * 0.05}s`;
+    row.innerHTML = `
+      <div class="col-span-3 flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm ${planetColors[tp.id]}">${planetIcons[tp.id] || 'circle'}</span>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-tight">${tp.name}</span>
+          <span class="text-[9px] text-slate-500 block">${tp.hi}</span>
+        </div>
+      </div>
+      <div class="col-span-3">
+        <span class="text-[11px] font-mono text-[#9ccaff]">${tp.sign.en} ${tp.deg}° ${String(tp.min).padStart(2,'0')}'</span>
+      </div>
+      <div class="col-span-2 text-center">
+        <span class="text-[10px] font-bold text-[#ffb693]">H${houseFromMoon}</span>
+      </div>
+      <div class="col-span-2">
+        ${isRetro
+          ? '<span class="px-2 py-0.5 bg-red-500/10 text-red-400 text-[9px] font-bold uppercase border border-red-500/20 rounded-sm">Retro</span>'
+          : '<span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[9px] font-bold uppercase border border-emerald-500/20 rounded-sm">Direct</span>'
+        }
+      </div>
+      <div class="col-span-2 text-right">
+        <span class="${impactColor} text-[10px] font-bold uppercase tracking-tight">${impact}</span>
+      </div>
+    `;
+    table.appendChild(row);
+  });
+  
+  // Sade Sati check (Saturn within 1 sign of Moon)
+  const transitSaturn = transitChart.planets.find(p => p.id === 'Sa');
+  const satFromMoon = ((transitSaturn.signIndex - natalMoonSign + 12) % 12);
+  let sadeSatiPhase = 'Not Active';
+  let sadeSatiColor = 'text-emerald-400';
+  if (satFromMoon === 11) { sadeSatiPhase = 'Phase 1: Rising (Saturn entering 12th from Moon)'; sadeSatiColor = 'text-amber-400'; }
+  else if (satFromMoon === 0) { sadeSatiPhase = 'Phase 2: Peak (Saturn over Moon sign)'; sadeSatiColor = 'text-red-400'; }
+  else if (satFromMoon === 1) { sadeSatiPhase = 'Phase 3: Setting (Saturn in 2nd from Moon)'; sadeSatiColor = 'text-amber-400'; }
+  
+  document.getElementById('sade-sati-info').innerHTML = `
+    <p class="${sadeSatiColor} font-bold uppercase text-xs tracking-wider mb-2">${sadeSatiPhase}</p>
+    <p class="text-slate-400 text-xs">Saturn is currently transiting <strong class="text-white">${transitSaturn.sign.en} (${transitSaturn.sign.hi})</strong>, 
+    which is the <strong class="text-white">${satFromMoon + 1}th house</strong> from your natal Moon in ${RASHI[natalMoonSign].en}.</p>
+    ${satFromMoon <= 1 || satFromMoon === 11 ? '<p class="mt-2 text-[10px] text-amber-400 uppercase tracking-wider">⚠ Sade Sati period — exercise patience and discipline.</p>' : '<p class="mt-2 text-[10px] text-emerald-400 uppercase tracking-wider">✓ No Sade Sati influence currently.</p>'}
+  `;
+  
+  // Summary
+  const favorable = transitChart.planets.filter(tp => {
+    const h = ((tp.signIndex - natalMoonSign + 12) % 12) + 1;
+    return [1,2,5,9,11].includes(h);
+  }).length;
+  const challenging = transitChart.planets.filter(tp => {
+    const h = ((tp.signIndex - natalMoonSign + 12) % 12) + 1;
+    return [6,8,12].includes(h);
+  }).length;
+  document.getElementById('summary-text').innerHTML = `
+    On <strong class="text-white">${displayDate}</strong>, <strong class="text-emerald-400">${favorable}</strong> planets are in favorable houses and <strong class="text-red-400">${challenging}</strong> are in challenging positions from your natal Moon.
+    ${favorable > challenging ? 'Overall transit outlook is <strong class="text-emerald-400">positive</strong>. Good time for new initiatives.' : challenging > favorable ? 'Overall transit outlook requires <strong class="text-red-400">caution</strong>. Focus on consolidation.' : 'Transit energy is <strong class="text-amber-400">balanced</strong>. Proceed with awareness.'}
+  `;
+  
+  // Orbit planet indicators
+  const orbitContainer = document.getElementById('orbit-planets');
+  orbitContainer.innerHTML = '';
+  transitChart.planets.slice(0, 7).forEach((tp, i) => {
+    const angle = (tp.absLongitude / 360) * 2 * Math.PI - Math.PI/2;
+    const radius = 120;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    orbitContainer.innerHTML += `
+      <div class="absolute flex flex-col items-center" style="left:calc(50% + ${x}px - 10px);top:calc(50% + ${y}px - 10px);transition:all 0.5s ease-out;">
+        <span class="w-2.5 h-2.5 rounded-full shadow-[0_0_8px_currentColor]" style="background:${tp.color};"></span>
+        <span class="text-[7px] mt-0.5 font-bold" style="color:${tp.color};">${tp.id}</span>
+      </div>
+    `;
+  });
+}
+
+['input-name','input-dob','input-tob'].forEach(id => {
+  document.getElementById(id).addEventListener('change', calculate);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLocationPicker('loc-picker', { defaultCity:'Varanasi', onSelect: () => { if(natalChart) calculate(); } });
+  calculate();
+});
+</script>
+</body></html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dasha & Varga — AstroChat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="astrologyCore.js"></script>
+<script src="locationPicker.js"></script>
+<script>
+  tailwind.config={darkMode:"class",theme:{extend:{
+    colors:{
+      "surface-container-lowest":"#0e0e14","surface-container-low":"#1b1b22","surface-container":"#1f1f26",
+      "surface-container-high":"#2a2930","surface-container-highest":"#35343b","surface":"#131319",
+      "background":"#131319","on-surface":"#e4e1ea","primary":"#ffb693","primary-container":"#ff6b00",
+      "tertiary":"#9ccaff","tertiary-fixed-dim":"#9ccaff","outline":"#a98a7d","outline-variant":"#5a4136","error":"#ffb4ab"
+    },
+    fontFamily:{headline:["Space Grotesk"],body:["Space Grotesk"],label:["Space Grotesk"]},
+    borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},
+  }}}
+</script>
+<style>
+  body{font-family:'Space Grotesk',sans-serif;background:#131319;}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes growWidth{from{width:0%;}to{width:var(--target-w);}}
+  .animate-fade-in{animation:fadeInUp 0.5s ease-out both;}
+  .progress-anim{animation:growWidth 1s ease-out both;}
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(0.7) sepia(1) hue-rotate(-10deg) saturate(3);cursor:pointer;}
+  ::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:#131319;}::-webkit-scrollbar-thumb{background:#ff6b00;border-radius:2px;}
+  .dasha-item{transition:all 0.3s;cursor:pointer;}
+  .dasha-item:hover{background:rgba(255,107,0,0.04);}
+  .dasha-item.active{background:rgba(255,107,0,0.08);border-left-color:#ff6b00 !important;}
+  .glass-panel{background:rgba(53,52,59,0.6);backdrop-filter:blur(20px);}
+</style>
+</head>
+<body class="text-[#e4e1ea] min-h-screen pb-24 overflow-x-hidden">
+
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center px-6 py-4 w-full z-50 bg-[#131319] border-b border-orange-500/10 shadow-[0px_0px_20px_rgba(255,107,0,0.08)] sticky top-0">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-orange-500">auto_awesome</span>
+    <h1 class="tracking-tight text-sm uppercase font-bold">AstroChat</h1>
+  </div>
+  <div class="text-orange-500 font-bold tracking-widest text-lg uppercase hidden md:block" id="header-page-title"></div>
+  <div class="flex gap-2">
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">share</button>
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">download</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 md:px-8 py-8 mb-24">
+  
+  <!-- Input Section -->
+  <section class="bg-[#1b1b22] p-5 mb-8 border-l-2 border-[#ff6b00] animate-fade-in">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="w-2 h-2 bg-[#ff6b00] rounded-full animate-pulse"></span>
+      <span class="text-[10px] tracking-[0.2em] text-[#9ccaff] font-bold uppercase">Vimshottari Dasha & Varga Engine</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div>
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Name</label>
+        <input id="input-name" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm uppercase" type="text" value="ARYAN SHARMA"/>
+      </div>
+      <div>
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Date</label>
+        <input id="input-dob" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm" type="date" value="1992-10-14"/>
+      </div>
+      <div>
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Time</label>
+        <input id="input-tob" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 text-[#e4e1ea] focus:ring-1 focus:ring-[#ff6b00]/50 text-sm py-3 px-3 rounded-sm" type="time" value="08:42"/>
+      </div>
+      <div>
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase mb-1">Birth Place</label>
+        <div id="loc-picker"></div>
+      </div>
+      <div class="flex items-end">
+        <button onclick="calculate()" class="w-full bg-[#ff6b00] text-[#572000] py-3 font-bold tracking-wider text-xs uppercase flex items-center justify-center gap-2 rounded-sm hover:brightness-110 active:scale-[0.97] transition-all">
+          <span class="material-symbols-outlined text-sm">autorenew</span>Calculate
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Current Dasha Highlight -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+    <div id="md-card" class="bg-[#1b1b22] p-6 border-l-2 border-[#ff6b00]/30 relative overflow-hidden group animate-fade-in" style="animation-delay:0.1s">
+      <div class="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
+        <span class="material-symbols-outlined text-8xl">brightness_7</span>
+      </div>
+      <label class="text-[10px] tracking-[0.2em] text-slate-500 font-bold block mb-3 uppercase">01. Mahadasha</label>
+      <h3 id="md-lord" class="text-4xl font-bold text-[#ffb693] mb-1">—</h3>
+      <p id="md-period" class="text-xs tracking-widest text-[#9ccaff] font-medium uppercase mb-5">—</p>
+      <div class="space-y-1">
+        <div class="flex justify-between text-[11px] text-slate-400">
+          <span id="md-start">—</span><span id="md-end">—</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#35343b] rounded-full overflow-hidden">
+          <div id="md-progress" class="h-full bg-[#ff6b00] rounded-full transition-all duration-1000 shadow-[0_0_8px_#ff6b00]" style="width:0%"></div>
+        </div>
+        <div class="text-right text-[10px] text-[#ff6b00] font-bold"><span id="md-pct">0</span>% Complete</div>
+      </div>
+    </div>
+    
+    <div id="ad-card" class="bg-[#2a2930] p-6 border-l-2 border-[#9ccaff]/30 animate-fade-in" style="animation-delay:0.15s">
+      <label class="text-[10px] tracking-[0.2em] text-slate-500 font-bold block mb-3 uppercase">02. Antardasha</label>
+      <h3 id="ad-lord" class="text-4xl font-bold mb-1">—</h3>
+      <p id="ad-period" class="text-xs tracking-widest text-[#9ccaff] font-medium uppercase mb-5">—</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#0e0e14] p-3 border-t border-slate-700/50">
+          <span class="block text-[9px] text-slate-500 uppercase mb-1">Duration</span>
+          <span id="ad-years" class="text-sm font-bold text-[#ffb693] uppercase">—</span>
+        </div>
+        <div class="bg-[#0e0e14] p-3 border-t border-slate-700/50">
+          <span class="block text-[9px] text-slate-500 uppercase mb-1">Progress</span>
+          <span id="ad-pct" class="text-sm font-bold text-[#9ccaff] uppercase">—</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="glass-panel p-6 border border-[#ff6b00]/10 flex flex-col justify-between animate-fade-in" style="animation-delay:0.2s">
+      <div>
+        <label class="text-[10px] tracking-[0.2em] text-slate-500 font-bold block mb-3 uppercase">Moon Nakshatra</label>
+        <h3 id="moon-nak" class="text-2xl font-bold text-[#ffb693] mb-1">—</h3>
+        <p id="moon-nak-lord" class="text-xs tracking-widest text-slate-400 font-medium uppercase">—</p>
+      </div>
+      <div class="mt-6 flex items-end justify-between">
+        <div>
+          <p class="text-[9px] text-slate-500 uppercase">Dasha Sequence Start</p>
+          <p id="dasha-start-lord" class="text-xl font-bold">—</p>
+        </div>
+        <span class="material-symbols-outlined text-[#ff6b00] text-3xl opacity-40">flare</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-[#2a2930] p-6 border border-white/5 animate-fade-in" style="animation-delay:0.25s">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="w-1.5 h-1.5 bg-[#ff6b00]"></span>
+        <h3 class="font-bold text-lg">D1 — Rashi Chart</h3>
+      </div>
+      <div id="d1-chart" class="w-full max-w-[380px] mx-auto aspect-square"></div>
+    </div>
+    <div class="bg-[#2a2930] p-6 border border-white/5 animate-fade-in" style="animation-delay:0.3s">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="w-1.5 h-1.5 bg-[#9ccaff]"></span>
+        <h3 class="font-bold text-lg">D9 — Navamsha Chart</h3>
+      </div>
+      <div id="d9-chart" class="w-full max-w-[380px] mx-auto aspect-square"></div>
+    </div>
+  </section>
+
+  <!-- Full Mahadasha Timeline -->
+  <section class="mb-8 animate-fade-in" style="animation-delay:0.35s">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-lg uppercase tracking-widest flex items-center gap-3">
+        <span class="w-8 h-[1px] bg-[#ffb693]"></span>
+        Vimshottari Mahadasha Timeline
+      </h3>
+      <span class="text-[10px] font-mono text-slate-500 uppercase">120 YEAR CYCLE</span>
+    </div>
+    <div id="dasha-timeline" class="space-y-1">
+      <!-- Dynamically populated -->
+    </div>
+  </section>
+
+  <!-- Planetary Dignities -->
+  <section class="animate-fade-in" style="animation-delay:0.4s">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-lg uppercase tracking-widest flex items-center gap-3">
+        <span class="w-8 h-[1px] bg-[#9ccaff]"></span>
+        Planetary Dignities
+      </h3>
+    </div>
+    <div class="overflow-x-auto bg-[#0e0e14] border border-white/5 rounded-sm">
+      <table class="w-full text-left border-collapse min-w-[600px]">
+        <thead>
+          <tr class="text-[10px] tracking-widest uppercase text-[#a98a7d] border-b border-[#5a4136]/30">
+            <th class="py-3 px-4 font-medium">Graha</th>
+            <th class="py-3 px-4 font-medium">Dignity</th>
+            <th class="py-3 px-4 font-medium">Rashi / Degree</th>
+            <th class="py-3 px-4 font-medium">Strength</th>
+          </tr>
+        </thead>
+        <tbody id="dignity-table">
+          <!-- Dynamic -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Ambient -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
+  <div class="absolute top-[10%] left-[5%] w-[400px] h-[400px] bg-[#ff6b00]/5 blur-[120px] rounded-full"></div>
+  <div class="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-[#9ccaff]/5 blur-[150px] rounded-full"></div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 md:px-4 pb-4 pt-2 bg-[#131319]/90 backdrop-blur-xl border-t border-white/5" id="global-bottom-nav">
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="janma.html" href="janma.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">brightness_low</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">KUNDLI</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="varga.html" href="varga.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">timelapse</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">DASHA</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="gochar.html" href="gochar.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">explore</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">GOCHAR</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="matching.html" href="matching.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">join_inner</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">MATCHING</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="archive.html" href="archive.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">inventory_2</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">ARCHIVE</span></a>
+</nav>
+
+<script src="nav.js"></script>
+<script>
+  let currentChart = null;
+  
+  function calculate() {
+    const name = document.getElementById('input-name').value;
+    const dob = document.getElementById('input-dob').value;
+    const tob = document.getElementById('input-tob').value;
+    const loc = getSelectedLocation('loc-picker');
+    
+    currentChart = generateChart(name, dob, tob, loc.name, loc);
+    const nav = generateNavamsha(currentChart);
+    const dasha = calculateDasha(currentChart);
+    
+    // Render charts
+    renderSouthIndianChart('d1-chart', currentChart, 'D1');
+    renderSouthIndianChart('d9-chart', {...currentChart, houses: nav.houses, ascendant: currentChart.ascendant}, 'D9');
+    
+    // Current Mahadasha
+    const md = dasha.current.mahadasha;
+    const ad = dasha.current.antardasha;
+    document.getElementById('md-lord').textContent = md.lord;
+    document.getElementById('md-period').textContent = `${md.lord} Dasha (${md.years} Years)`;
+    document.getElementById('md-start').textContent = Math.floor(md.startYear);
+    document.getElementById('md-end').textContent = Math.floor(md.endYear);
+    document.getElementById('md-pct').textContent = dasha.current.mdProgress;
+    setTimeout(() => {
+      document.getElementById('md-progress').style.width = dasha.current.mdProgress + '%';
+    }, 100);
+    
+    document.getElementById('ad-lord').textContent = ad.lord;
+    document.getElementById('ad-period').textContent = `${ad.lord} Antardasha`;
+    document.getElementById('ad-years').textContent = `${ad.years} yrs`;
+    document.getElementById('ad-pct').textContent = `${dasha.current.adProgress}%`;
+    
+    // Moon info
+    const moon = currentChart.planets.find(p => p.id === 'Mo');
+    document.getElementById('moon-nak').textContent = moon.nakshatra.name;
+    document.getElementById('moon-nak-lord').textContent = `Lord: ${moon.nakshatra.lord} | Pada ${moon.pada}`;
+    document.getElementById('dasha-start-lord').textContent = dasha.dashas[0].lord;
+    
+    // Full timeline
+    const now = new Date().getFullYear() + (new Date().getMonth() / 12);
+    const tl = document.getElementById('dasha-timeline');
+    tl.innerHTML = '';
+    dasha.dashas.forEach((d, i) => {
+      const isCurrent = now >= d.startYear && now < d.endYear;
+      const isPast = now >= d.endYear;
+      const progress = isCurrent ? Math.round(((now - d.startYear) / (d.endYear - d.startYear)) * 100) : (isPast ? 100 : 0);
+      
+      const div = document.createElement('div');
+      div.className = `dasha-item flex items-center gap-4 p-4 border-l-2 ${isCurrent ? 'border-[#ff6b00] bg-[#ff6b00]/5' : (isPast ? 'border-slate-700 opacity-60' : 'border-slate-800')} transition-all rounded-sm`;
+      div.style.animationDelay = `${i * 0.06}s`;
+      div.innerHTML = `
+        <div class="w-20 text-right shrink-0">
+          <span class="text-[10px] font-mono text-slate-500">${Math.floor(d.startYear)}-${Math.floor(d.endYear)}</span>
+        </div>
+        <div class="flex-grow">
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-sm font-bold ${isCurrent ? 'text-[#ffb693]' : ''}">${d.lord}</span>
+            <span class="text-[10px] text-slate-500">${d.years} years</span>
+            ${isCurrent ? '<span class="text-[9px] bg-[#ff6b00]/20 text-[#ff6b00] px-2 py-0.5 font-bold uppercase tracking-wider rounded-sm">Active</span>' : ''}
+          </div>
+          <div class="w-full h-1 bg-[#35343b] rounded-full overflow-hidden">
+            <div class="h-full ${isCurrent ? 'bg-[#ff6b00]' : (isPast ? 'bg-slate-600' : 'bg-transparent')} rounded-full transition-all duration-1000" style="width:${progress}%"></div>
+          </div>
+        </div>
+        ${isCurrent ? `<span class="text-sm font-bold text-[#ff6b00]">${progress}%</span>` : ''}
+      `;
+      
+      // Click to expand antardashas
+      div.addEventListener('click', () => expandDasha(d, div, isCurrent));
+      tl.appendChild(div);
+    });
+    
+    // Dignity table
+    const dt = document.getElementById('dignity-table');
+    dt.innerHTML = '';
+    currentChart.planets.forEach(p => {
+      const dignityColors = {
+        'Exalted':'text-emerald-400','Debilitated':'text-red-400',
+        'Own Sign':'text-[#ffb693]','Moolatrikona':'text-amber-400','Neutral':'text-slate-400'
+      };
+      const strength = p.dignity === 'Exalted' ? 90 : p.dignity === 'Moolatrikona' ? 80 :
+        p.dignity === 'Own Sign' ? 70 : p.dignity === 'Neutral' ? 50 : 25;
+      const barColor = strength > 70 ? 'bg-[#ff6b00]' : strength > 40 ? 'bg-[#9ccaff]' : 'bg-red-400';
+      
+      dt.innerHTML += `
+        <tr class="hover:bg-white/3 transition-colors border-b border-[#5a4136]/10">
+          <td class="py-3 px-4 font-bold border-l-2 border-transparent hover:border-[#ff6b00] transition-colors">${p.hi} (${p.name})</td>
+          <td class="py-3 px-4 ${dignityColors[p.dignity] || 'text-slate-400'} font-bold uppercase text-xs">${p.dignity}${p.isRetrograde ? ' (R)' : ''}</td>
+          <td class="py-3 px-4 text-[#9ccaff] font-mono text-xs">${p.sign.en} ${p.deg}° ${String(p.min).padStart(2,'0')}'</td>
+          <td class="py-3 px-4">
+            <div class="w-24 h-1.5 bg-[#0e0e14] rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-1000 shadow-[0_0_4px_currentColor]" style="width:${strength}%"></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  }
+  
+  function expandDasha(dasha, element, isCurrent) {
+    // Toggle expansion
+    const existing = element.querySelector('.ad-expansion');
+    if (existing) { existing.remove(); return; }
+    
+    // Remove other expansions
+    document.querySelectorAll('.ad-expansion').forEach(e => e.remove());
+    
+    const now = new Date().getFullYear() + (new Date().getMonth() / 12);
+    const div = document.createElement('div');
+    div.className = 'ad-expansion mt-3 ml-24 space-y-1';
+    div.style.animation = 'fadeInUp 0.3s ease-out';
+    
+    dasha.antardashas.forEach(ad => {
+      const adCurrent = now >= ad.startYear && now < ad.endYear;
+      const adPast = now >= ad.endYear;
+      div.innerHTML += `
+        <div class="flex items-center gap-3 px-3 py-2 ${adCurrent ? 'bg-[#9ccaff]/8 border-l border-[#9ccaff]' : ''} rounded-sm">
+          <span class="text-[10px] font-mono text-slate-500 w-16">${Math.floor(ad.startYear)}</span>
+          <span class="text-xs font-bold ${adCurrent ? 'text-[#9ccaff]' : (adPast ? 'text-slate-600' : 'text-slate-400')}">${ad.lord}</span>
+          <span class="text-[10px] text-slate-600">${ad.years} yrs</span>
+          ${adCurrent ? '<span class="text-[8px] bg-[#9ccaff]/15 text-[#9ccaff] px-1.5 py-0.5 font-bold uppercase rounded-sm">Now</span>' : ''}
+        </div>
+      `;
+    });
+    element.appendChild(div);
+  }
+  
+  ['input-name','input-dob','input-tob'].forEach(id => {
+    document.getElementById(id).addEventListener('change', calculate);
+  });
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    initLocationPicker('loc-picker', { defaultCity:'Varanasi', onSelect: () => { if(currentChart) calculate(); } });
+    calculate();
+  });
+</script>
+</body></html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Celestial Observer | AI Oracle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "error-container": "#93000a",
+                        "on-primary-container": "#572000",
+                        "on-primary": "#561f00",
+                        "surface-container-highest": "#35343b",
+                        "on-tertiary-fixed": "#001d35",
+                        "secondary-fixed": "#ffdbcc",
+                        "surface-container-low": "#1b1b22",
+                        "on-primary-fixed-variant": "#7a3000",
+                        "tertiary": "#9ccaff",
+                        "primary-fixed": "#ffdbcc",
+                        "tertiary-fixed": "#d0e4ff",
+                        "tertiary-container": "#059eff",
+                        "inverse-primary": "#a04100",
+                        "on-secondary-fixed-variant": "#783207",
+                        "on-tertiary-container": "#003357",
+                        "secondary-container": "#7b3409",
+                        "on-surface-variant": "#e2bfb0",
+                        "on-primary-fixed": "#351000",
+                        "surface-container-high": "#2a2930",
+                        "on-tertiary-fixed-variant": "#00497b",
+                        "inverse-surface": "#e4e1ea",
+                        "surface-bright": "#393840",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#e4e1ea",
+                        "on-secondary-container": "#ffa173",
+                        "primary-container": "#ff6b00",
+                        "surface-dim": "#131319",
+                        "surface-container": "#1f1f26",
+                        "on-secondary": "#561f00",
+                        "primary": "#ffb693",
+                        "tertiary-fixed-dim": "#9ccaff",
+                        "on-surface": "#e4e1ea",
+                        "on-tertiary": "#003257",
+                        "primary-fixed-dim": "#ffb693",
+                        "inverse-on-surface": "#303037",
+                        "secondary": "#ffb693",
+                        "on-secondary-fixed": "#351000",
+                        "background": "#131319",
+                        "surface": "#131319",
+                        "secondary-fixed-dim": "#ffb693",
+                        "surface-tint": "#ffb693",
+                        "on-error": "#690005",
+                        "surface-variant": "#35343b",
+                        "outline": "#a98a7d",
+                        "outline-variant": "#5a4136",
+                        "surface-container-lowest": "#0e0e14"
+                    },
+                    fontFamily: {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Space Grotesk"],
+                        "label": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .thermal-glow {
+            background: linear-gradient(135deg, #ffb693 0%, #ff6b00 100%);
+        }
+        .glass-panel {
+            background: rgba(53, 52, 59, 0.6);
+            backdrop-filter: blur(20px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-white">
+<!-- Top Navigation -->
+<header class="bg-[#131319] dark:bg-[#131319] border-b border-white/10 shadow-[0_0_20px_rgba(255,107,0,0.1)] flex items-center justify-between px-6 h-16 w-full z-50 fixed top-0">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-orange-500" style="font-variation-settings: 'FILL' 0;">settings_input_antenna</span>
+<h1 class="text-xl font-bold tracking-tighter text-orange-500 dark:text-orange-500 font-headline">Celestial Observer</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8 font-['Space_Grotesk'] uppercase tracking-[0.05em] text-xs font-bold">
+<a class="text-slate-400 hover:bg-white/5 transition-colors px-3 py-1" href="#">Visualizer</a>
+<a class="text-slate-400 hover:bg-white/5 transition-colors px-3 py-1" href="#">Ephemeris</a>
+<a class="text-orange-400 hover:bg-white/5 transition-colors px-3 py-1" href="#">Oracle</a>
+<a class="text-slate-400 hover:bg-white/5 transition-colors px-3 py-1" href="#">Archive</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-400 hover:text-orange-500 cursor-pointer">grid_view</span>
+</div>
+</header>
+<main class="pt-16 pb-20 min-h-screen flex flex-col md:flex-row relative">
+<!-- Sidebar Instrumentation -->
+<aside class="hidden lg:flex flex-col w-80 bg-[#131319] border-r border-white/5 p-6 fixed h-full overflow-y-auto">
+<div class="mb-8">
+<h2 class="font-headline text-orange-500 font-bold uppercase tracking-widest text-xs mb-4">Instrumentation Settings</h2>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-slate-300 hover:bg-white/5 hover:pl-5 transition-all duration-300 font-label text-sm tracking-tight" href="#">
+<span class="material-symbols-outlined text-orange-500 text-lg">grid_view</span>
+                        House Systems
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-slate-300 hover:bg-white/5 hover:pl-5 transition-all duration-300 font-label text-sm tracking-tight" href="#">
+<span class="material-symbols-outlined text-orange-500 text-lg">calculate</span>
+                        Calculation Modes
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm bg-orange-600 text-white font-bold font-label text-sm tracking-tight shadow-lg shadow-orange-900/20" href="#">
+<span class="material-symbols-outlined text-white text-lg">join_inner</span>
+                        Aspect Orbs
+                    </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-slate-300 hover:bg-white/5 hover:pl-5 transition-all duration-300 font-label text-sm tracking-tight" href="#">
+<span class="material-symbols-outlined text-orange-500 text-lg">language</span>
+                        Coordinate Grid
+                    </a>
+</nav>
+</div>
+<div class="mt-auto border-t border-white/5 pt-6">
+<div class="p-4 bg-surface-container-low rounded-sm border border-white/5">
+<p class="text-[10px] uppercase tracking-widest text-slate-500 mb-2">Telemetry Status</p>
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+<span class="text-xs font-mono text-emerald-500">ORACLE_LINK_STABLE</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Oracle Interface -->
+<section class="flex-1 lg:ml-80 flex flex-col h-[calc(100vh-144px)] md:h-[calc(100vh-64px)] overflow-hidden relative">
+<!-- Context Active Badge -->
+<div class="absolute top-4 left-4 z-20">
+<div class="glass-panel border border-primary-container/30 px-3 py-1.5 flex items-center gap-2 rounded-sm shadow-xl">
+<span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+<span class="text-[10px] uppercase tracking-tighter font-bold text-primary">Context Active: Nat_Chart_ID_882</span>
+<span class="w-1 h-1 bg-primary rounded-full animate-ping"></span>
+</div>
+</div>
+<!-- Background Texture -->
+<div class="absolute inset-0 z-0 pointer-events-none opacity-20" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCRxoEz50x3VU40h29Ed7juXUmumKt7VRlDGzzHFvNwjNYrWEC-hb6bPD6vShml2HqyLZZgQvKmrVgKjrGfhGYlQQabK6JU93nFuO4ZMWb5mVgbCYebvTQGxpNUXnzwkSCvOLZPenT6zBfDSw43eOl5beYtQzFwfkVT9gWBm0SHkOUX3vdA7nEOth5RLQHwB0y1blltatuY5ecwMJdvhpy6BcbGMl9ToF6uLvcaMnxJfBDaEKUfosGcj1AY0P1jYbAnyeMgfvN554Q');"></div>
+<!-- Chat History Area -->
+<div class="flex-1 overflow-y-auto p-6 md:p-12 space-y-12 no-scrollbar z-10">
+<!-- System Message -->
+<div class="max-w-3xl mx-auto flex flex-col gap-4">
+<div class="flex items-center gap-4 text-slate-500">
+<div class="h-px flex-1 bg-white/5"></div>
+<span class="text-[10px] uppercase tracking-widest font-bold">Session Initiated: 14:02 UTC</span>
+<div class="h-px flex-1 bg-white/5"></div>
+</div>
+</div>
+<!-- User Message -->
+<div class="max-w-2xl ml-auto flex flex-col items-end gap-2">
+<div class="bg-surface-container-high px-5 py-3 rounded-sm border-l-2 border-primary-container text-on-surface text-sm">
+                        Analyze the current transit of Saturn through my 8th house.
+                    </div>
+<span class="text-[9px] uppercase tracking-widest text-slate-500 font-bold mr-1">Observer</span>
+</div>
+<!-- AI Response -->
+<div class="max-w-3xl mr-auto flex flex-col gap-4">
+<div class="flex items-start gap-4">
+<div class="w-8 h-8 flex-shrink-0 bg-primary-container/20 border border-primary-container/40 flex items-center justify-center rounded-sm">
+<span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="flex-1 space-y-4">
+<div class="text-[10px] uppercase tracking-widest text-primary font-bold">Oracle Synthesis</div>
+<div class="space-y-4 text-on-surface leading-relaxed text-sm">
+<p>The entry of **Saturn** into your **8th House** (Pisces) signals a rigorous multi-year audit of shared resources, psychological depths, and karmic obligations.</p>
+<div class="bg-surface-container-low p-5 border border-white/5 rounded-sm space-y-3">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-sm">analytics</span>
+<span class="text-xs font-bold uppercase tracking-widest">Key Technical Aspects</span>
+</div>
+<ul class="space-y-2 text-slate-300">
+<li class="flex justify-between border-b border-white/5 pb-1">
+<span class="italic text-xs font-light">Natal Pluto Square Transiting Saturn</span>
+<span class="text-xs font-mono text-tertiary-fixed-dim">Orb: 1.2°</span>
+</li>
+<li class="flex justify-between border-b border-white/5 pb-1">
+<span class="italic text-xs font-light">Saturn Conjunct 8th House Cusp</span>
+<span class="text-xs font-mono text-tertiary-fixed-dim">Exact</span>
+</li>
+</ul>
+</div>
+<p>You may feel a sense of *contraction* regarding external financial support. This is an engineered "stress test" designed to build sovereign resilience. The *dignity* of Saturn in this nocturnal sect suggests that internal shadow work will yield more significant results than external maneuverings.</p>
+<p>Prepare for the **Saturn Return** threshold in early 2026. Current actions are the groundwork for that structural transformation.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- User Message -->
+<div class="max-w-2xl ml-auto flex flex-col items-end gap-2">
+<div class="bg-surface-container-high px-5 py-3 rounded-sm border-l-2 border-primary-container text-on-surface text-sm">
+                        How does this affect my career timing for Q4?
+                    </div>
+<span class="text-[9px] uppercase tracking-widest text-slate-500 font-bold mr-1">Observer</span>
+</div>
+<!-- Response Placeholder Animation (Simulated) -->
+<div class="max-w-3xl mr-auto flex flex-col gap-4 animate-pulse">
+<div class="flex items-start gap-4">
+<div class="w-8 h-8 flex-shrink-0 bg-white/5 flex items-center justify-center rounded-sm">
+<span class="material-symbols-outlined text-slate-500 text-lg">sync</span>
+</div>
+<div class="flex-1 space-y-2">
+<div class="h-2 w-32 bg-white/5 rounded-full"></div>
+<div class="h-2 w-full bg-white/5 rounded-full"></div>
+<div class="h-2 w-2/3 bg-white/5 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Input and Quick Actions Area -->
+<div class="p-6 md:p-8 bg-surface-container-lowest/80 backdrop-blur-md border-t border-white/5 z-20">
+<div class="max-w-4xl mx-auto space-y-6">
+<!-- Quick Actions -->
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold tracking-widest text-slate-400 hover:text-primary transition-all rounded-sm flex items-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-xs">history_edu</span>
+                            Explain Saturn Return
+                        </button>
+<button class="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold tracking-widest text-slate-400 hover:text-primary transition-all rounded-sm flex items-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-xs">work</span>
+                            Career Timing
+                        </button>
+<button class="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold tracking-widest text-slate-400 hover:text-primary transition-all rounded-sm flex items-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-xs">favorite</span>
+                            Relationship Synastry
+                        </button>
+<button class="px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] uppercase font-bold tracking-widest text-slate-400 hover:text-primary transition-all rounded-sm flex items-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-xs">forward_10</span>
+                            Next Transit
+                        </button>
+</div>
+<!-- Input Bar -->
+<div class="relative group">
+<input class="w-full bg-surface-container-low border border-white/10 rounded-sm py-4 pl-12 pr-24 text-sm focus:ring-0 focus:border-primary transition-all placeholder:text-slate-600" placeholder="Inquire of the cosmos..." type="text"/>
+<div class="absolute left-4 top-1/2 -translate-y-1/2">
+<span class="material-symbols-outlined text-slate-500 group-focus-within:text-primary transition-colors">auto_awesome</span>
+</div>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+<div class="hidden md:flex flex-col items-end mr-2">
+<span class="text-[8px] uppercase tracking-tighter text-slate-600 font-bold">Query Limit</span>
+<div class="flex gap-0.5">
+<div class="w-2 h-0.5 bg-primary"></div>
+<div class="w-2 h-0.5 bg-primary"></div>
+<div class="w-2 h-0.5 bg-primary"></div>
+<div class="w-2 h-0.5 bg-white/10"></div>
+<div class="w-2 h-0.5 bg-white/10"></div>
+</div>
+</div>
+<button class="thermal-glow w-10 h-10 flex items-center justify-center rounded-sm shadow-lg shadow-primary-container/20 active:translate-y-0.5 transition-transform">
+<span class="material-symbols-outlined text-on-primary-container font-bold">arrow_upward</span>
+</button>
+</div>
+</div>
+<p class="text-[9px] text-center uppercase tracking-[0.2em] text-slate-600 font-bold">
+                        Synthesized via High-Fidelity Celestial Telemetry Core v4.2.1
+                    </p>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Mobile) -->
+<footer class="md:hidden bg-[#131319]/90 backdrop-blur-xl fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-4 pb-safe z-50 border-t border-white/5 shadow-2xl">
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all active:translate-y-0.5 duration-200">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Visualizer</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all active:translate-y-0.5 duration-200">
+<span class="material-symbols-outlined">calendar_view_month</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Ephemeris</span>
+</div>
+<div class="flex flex-col items-center justify-center text-orange-500 bg-orange-500/10 rounded-sm py-1 px-3 active:translate-y-0.5 duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Oracle</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all active:translate-y-0.5 duration-200">
+<span class="material-symbols-outlined">history</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Archive</span>
+</div>
+</footer>
+</body></html>

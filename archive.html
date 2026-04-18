@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Archive & History — AstroChat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="astrologyCore.js"></script>
+<script>
+  tailwind.config={darkMode:"class",theme:{extend:{
+    colors:{
+      "surface-container-lowest":"#0e0e14","surface-container-low":"#1b1b22","surface-container":"#1f1f26",
+      "surface-container-high":"#2a2930","surface-container-highest":"#35343b","surface":"#131319",
+      "background":"#131319","on-surface":"#e4e1ea","primary":"#ffb693","primary-container":"#ff6b00",
+      "tertiary":"#9ccaff","tertiary-fixed-dim":"#9ccaff","outline":"#a98a7d","outline-variant":"#5a4136","error":"#ffb4ab"
+    },
+    fontFamily:{headline:["Space Grotesk"],body:["Space Grotesk"],label:["Space Grotesk"]},
+    borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},
+  }}}
+</script>
+<style>
+  body{font-family:'Space Grotesk',sans-serif;background:#131319;}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  .animate-fade-in{animation:fadeInUp 0.5s ease-out both;}
+  ::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:#131319;}::-webkit-scrollbar-thumb{background:#ff6b00;border-radius:2px;}
+  .record-card{animation:fadeInUp 0.4s ease-out both;transition:all 0.3s;}
+  .record-card:hover{transform:translateX(4px);}
+  .tag-btn{transition:all 0.2s;cursor:pointer;}
+  .tag-btn:hover,.tag-btn.active{border-color:#ff6b00;color:#ff6b00;background:rgba(255,107,0,0.08);}
+  .thermal-glow{background:linear-gradient(135deg,#ffb693 0%,#ff6b00 100%);}
+  .glass-panel{background:rgba(53,52,59,0.6);backdrop-filter:blur(20px);}
+  .toast{animation:fadeInUp 0.3s ease-out;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:100;}
+</style>
+</head>
+<body class="text-[#e4e1ea] min-h-screen pb-24">
+
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center px-6 py-4 w-full z-50 bg-[#131319] border-b border-orange-500/10 shadow-[0px_0px_20px_rgba(255,107,0,0.08)] sticky top-0">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-orange-500">auto_awesome</span>
+    <h1 class="tracking-tight text-sm uppercase font-bold">AstroChat</h1>
+  </div>
+  <div class="text-orange-500 font-bold tracking-widest text-lg uppercase hidden md:block" id="header-page-title"></div>
+  <div class="flex gap-2">
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">share</button>
+    <button onclick="exportAllRecords()" class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded" title="Export all records">download</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-12">
+  
+  <!-- Header & Quick Save -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 animate-fade-in">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#9ccaff] font-bold mb-1">Data Repository</p>
+      <h2 class="text-4xl font-bold tracking-tight">Archive & History</h2>
+      <p class="text-slate-500 mt-1 font-light text-sm">Saved charts and calculation history. Data is stored in your browser's local storage.</p>
+    </div>
+    <button onclick="quickSave()" class="bg-[#ff6b00] text-[#572000] px-6 py-3 font-bold tracking-wider text-xs uppercase flex items-center gap-2 rounded-sm hover:brightness-110 active:scale-[0.97] transition-all shrink-0">
+      <span class="material-symbols-outlined text-sm">add_circle</span>
+      Quick Save Chart
+    </button>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8 animate-fade-in" style="animation-delay:0.1s">
+    <div class="md:col-span-8">
+      <div class="relative group">
+        <input id="search-input" oninput="filterRecords()" class="w-full bg-[#0e0e14] border border-[#5a4136]/30 focus:ring-1 focus:ring-[#ff6b00]/50 focus:border-[#ff6b00]/50 text-sm py-4 pl-12 tracking-wider placeholder:text-[#5a4136] transition-all rounded-sm" placeholder="SEARCH BY NAME, RASHI, OR DATE..." type="text"/>
+        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#ff6b00]/60">manage_search</span>
+      </div>
+    </div>
+    <div class="md:col-span-4 flex items-center gap-2 flex-wrap">
+      <span class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Tags:</span>
+      <span class="tag-btn active px-3 py-1.5 bg-[#35343b] text-[10px] uppercase tracking-widest border border-white/5 rounded-sm" data-tag="all" onclick="setTag(this)">All</span>
+      <span class="tag-btn px-3 py-1.5 bg-[#35343b] text-[10px] uppercase tracking-widest border border-white/5 rounded-sm" data-tag="kundli" onclick="setTag(this)">Kundli</span>
+      <span class="tag-btn px-3 py-1.5 bg-[#35343b] text-[10px] uppercase tracking-widest border border-white/5 rounded-sm" data-tag="matching" onclick="setTag(this)">Matching</span>
+      <span class="tag-btn px-3 py-1.5 bg-[#35343b] text-[10px] uppercase tracking-widest border border-white/5 rounded-sm" data-tag="transit" onclick="setTag(this)">Transit</span>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8 animate-fade-in" style="animation-delay:0.15s">
+    <div class="bg-[#2a2930] p-4 border-l-2 border-[#ff6b00]">
+      <span class="text-[9px] tracking-widest text-slate-500 uppercase block mb-1">Total Records</span>
+      <span id="stat-total" class="text-2xl font-bold">0</span>
+    </div>
+    <div class="bg-[#2a2930] p-4 border-l-2 border-[#9ccaff]">
+      <span class="text-[9px] tracking-widest text-slate-500 uppercase block mb-1">Kundli Charts</span>
+      <span id="stat-kundli" class="text-2xl font-bold">0</span>
+    </div>
+    <div class="bg-[#2a2930] p-4 border-l-2 border-pink-400">
+      <span class="text-[9px] tracking-widest text-slate-500 uppercase block mb-1">Matching Reports</span>
+      <span id="stat-matching" class="text-2xl font-bold">0</span>
+    </div>
+    <div class="bg-[#2a2930] p-4 border-l-2 border-emerald-400">
+      <span class="text-[9px] tracking-widest text-slate-500 uppercase block mb-1">Storage Used</span>
+      <span id="stat-storage" class="text-2xl font-bold">—</span>
+    </div>
+  </div>
+
+  <!-- Records List -->
+  <div class="space-y-2" id="records-list">
+    <!-- Dynamically populated -->
+  </div>
+  
+  <!-- Empty State -->
+  <div id="empty-state" class="hidden text-center py-20">
+    <span class="material-symbols-outlined text-6xl text-slate-700 mb-4 block">inventory_2</span>
+    <h3 class="text-xl font-bold text-slate-500 mb-2">No Records Found</h3>
+    <p class="text-sm text-slate-600 mb-6">Start by saving a chart from the Kundli or Matching page, or use Quick Save below.</p>
+    <button onclick="addSampleData()" class="px-6 py-3 border border-[#ff6b00]/40 text-[#ff6b00] text-xs font-bold uppercase tracking-wider hover:bg-[#ff6b00]/10 transition-all rounded-sm">
+      Load Sample Data
+    </button>
+  </div>
+</main>
+
+<!-- Crosshair Decorative Elements -->
+<div class="fixed top-24 left-6 w-12 h-[1px] bg-[#9ccaff]/10 pointer-events-none"></div>
+<div class="fixed top-24 left-6 w-[1px] h-12 bg-[#9ccaff]/10 pointer-events-none"></div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 md:px-4 pb-4 pt-2 bg-[#131319]/90 backdrop-blur-xl border-t border-white/5" id="global-bottom-nav">
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="janma.html" href="janma.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">brightness_low</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">KUNDLI</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="varga.html" href="varga.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">timelapse</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">DASHA</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="gochar.html" href="gochar.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">explore</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">GOCHAR</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="matching.html" href="matching.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">join_inner</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">MATCHING</span></a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="archive.html" href="archive.html"><span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">inventory_2</span><span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">ARCHIVE</span></a>
+</nav>
+
+<script src="nav.js"></script>
+<script>
+const STORAGE_KEY = 'astrochat_records';
+let activeTag = 'all';
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveRecords(records) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast bg-[#2a2930] border border-[#ff6b00]/30 px-6 py-3 text-sm font-bold text-[#ffb693] shadow-[0_0_20px_rgba(255,107,0,0.2)]';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+function quickSave() {
+  const name = prompt('Enter subject name:');
+  if (!name) return;
+  const dob = prompt('Enter birth date (YYYY-MM-DD):', '1992-10-14');
+  if (!dob) return;
+  const tob = prompt('Enter birth time (HH:MM):', '08:42');
+  const pob = prompt('Enter birth place:', 'Delhi');
+  
+  const chart = generateChart(name, dob, tob, pob);
+  const moon = chart.planets.find(p => p.id === 'Mo');
+  const sun = chart.planets.find(p => p.id === 'Su');
+  
+  const record = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    type: 'kundli',
+    name: name.toUpperCase(),
+    date: dob,
+    time: tob || '00:00',
+    place: (pob || 'Unknown').toUpperCase(),
+    savedAt: new Date().toISOString(),
+    sunSign: sun.sign.en,
+    moonSign: moon.sign.en,
+    ascSign: chart.ascendant.sign.en,
+    nakshatra: moon.nakshatra.name
+  };
+  
+  const records = getRecords();
+  records.unshift(record);
+  saveRecords(records);
+  renderRecords();
+  showToast('✓ Chart saved successfully');
+}
+
+function deleteRecord(id) {
+  if (!confirm('Delete this record permanently?')) return;
+  const records = getRecords().filter(r => r.id !== id);
+  saveRecords(records);
+  renderRecords();
+  showToast('Record deleted');
+}
+
+function setTag(el) {
+  document.querySelectorAll('.tag-btn').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeTag = el.dataset.tag;
+  renderRecords();
+}
+
+function filterRecords() {
+  renderRecords();
+}
+
+function renderRecords() {
+  const records = getRecords();
+  const searchTerm = (document.getElementById('search-input').value || '').toLowerCase();
+  
+  let filtered = records;
+  if (activeTag !== 'all') {
+    filtered = filtered.filter(r => r.type === activeTag);
+  }
+  if (searchTerm) {
+    filtered = filtered.filter(r => 
+      (r.name || '').toLowerCase().includes(searchTerm) ||
+      (r.date || '').includes(searchTerm) ||
+      (r.sunSign || '').toLowerCase().includes(searchTerm) ||
+      (r.moonSign || '').toLowerCase().includes(searchTerm) ||
+      (r.ascSign || '').toLowerCase().includes(searchTerm)
+    );
+  }
+  
+  // Update stats
+  document.getElementById('stat-total').textContent = records.length;
+  document.getElementById('stat-kundli').textContent = records.filter(r => r.type === 'kundli').length;
+  document.getElementById('stat-matching').textContent = records.filter(r => r.type === 'matching').length;
+  const storageSize = new Blob([JSON.stringify(records)]).size;
+  document.getElementById('stat-storage').textContent = storageSize > 1024 ? `${(storageSize/1024).toFixed(1)} KB` : `${storageSize} B`;
+  
+  const list = document.getElementById('records-list');
+  const empty = document.getElementById('empty-state');
+  
+  if (filtered.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  
+  empty.classList.add('hidden');
+  list.innerHTML = '';
+  
+  filtered.forEach((r, i) => {
+    const savedDate = new Date(r.savedAt);
+    const dateStr = `${savedDate.toLocaleDateString()} • ${savedDate.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+    const typeIcons = { kundli:'brightness_low', matching:'join_inner', transit:'explore' };
+    const typeColors = { kundli:'text-[#ff6b00]', matching:'text-pink-400', transit:'text-[#9ccaff]' };
+    
+    const card = document.createElement('div');
+    card.className = 'record-card flex flex-col md:flex-row items-start md:items-center gap-4 p-4 bg-[#1b1b22] hover:bg-[#2a2930] border-b border-white/5';
+    card.style.animationDelay = `${i * 0.05}s`;
+    card.innerHTML = `
+      <div class="w-12 h-12 bg-[#35343b] flex items-center justify-center shrink-0 rounded-sm">
+        <span class="material-symbols-outlined ${typeColors[r.type] || 'text-slate-500'}">${typeIcons[r.type] || 'star'}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h4 class="text-base font-bold truncate">${r.name || 'Unknown'}</h4>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+          <span class="text-[10px] text-slate-500 uppercase tracking-wider">${r.type || 'kundli'}</span>
+          <span class="text-[10px] text-slate-500">${dateStr}</span>
+          <span class="text-[10px] text-slate-500">${r.place || ''}</span>
+        </div>
+      </div>
+      <div class="hidden lg:grid grid-cols-3 gap-6 shrink-0 px-4">
+        <div class="text-center">
+          <p class="text-[9px] text-[#a98a7d] uppercase tracking-wider">Sun</p>
+          <p class="text-sm font-bold">${r.sunSign || '—'}</p>
+        </div>
+        <div class="text-center">
+          <p class="text-[9px] text-[#a98a7d] uppercase tracking-wider">Moon</p>
+          <p class="text-sm font-bold">${r.moonSign || '—'}</p>
+        </div>
+        <div class="text-center">
+          <p class="text-[9px] text-[#a98a7d] uppercase tracking-wider">Asc</p>
+          <p class="text-sm font-bold">${r.ascSign || '—'}</p>
+        </div>
+      </div>
+      <div class="flex gap-1 shrink-0">
+        <button onclick="viewRecord('${r.id}')" class="p-2 text-slate-500 hover:text-[#ff6b00] transition-colors rounded-sm hover:bg-[#ff6b00]/5" title="View chart">
+          <span class="material-symbols-outlined text-sm">visibility</span>
+        </button>
+        <button onclick="deleteRecord('${r.id}')" class="p-2 text-slate-500 hover:text-red-400 transition-colors rounded-sm hover:bg-red-400/5" title="Delete">
+          <span class="material-symbols-outlined text-sm">delete</span>
+        </button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function viewRecord(id) {
+  const record = getRecords().find(r => r.id === id);
+  if (!record) return;
+  // Navigate to kundli page with params
+  const params = new URLSearchParams({
+    name: record.name, dob: record.date, tob: record.time, pob: record.place
+  });
+  window.location.href = `janma.html?${params.toString()}`;
+}
+
+function addSampleData() {
+  const samples = [
+    { name:'ARYAN SHARMA', date:'1992-10-14', time:'08:42', place:'VARANASI', type:'kundli' },
+    { name:'PRIYA GUPTA', date:'1995-03-22', time:'14:15', place:'MUMBAI', type:'kundli' },
+    { name:'RAHUL & SNEHA', date:'2024-01-15', time:'10:00', place:'DELHI', type:'matching' },
+    { name:'VIKRAM SINGH', date:'1988-07-04', time:'05:30', place:'JAIPUR', type:'kundli' },
+    { name:'TRANSIT CHECK DEC 2025', date:'2025-12-01', time:'12:00', place:'BANGALORE', type:'transit' },
+  ];
+  
+  const records = [];
+  samples.forEach(s => {
+    const chart = generateChart(s.name, s.date, s.time, s.place);
+    const moon = chart.planets.find(p => p.id === 'Mo');
+    const sun = chart.planets.find(p => p.id === 'Su');
+    records.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      type: s.type, name: s.name, date: s.date, time: s.time, place: s.place,
+      savedAt: new Date(Date.now() - Math.random() * 30*24*3600*1000).toISOString(),
+      sunSign: sun.sign.en, moonSign: moon.sign.en,
+      ascSign: chart.ascendant.sign.en, nakshatra: moon.nakshatra.name
+    });
+  });
+  
+  saveRecords(records);
+  renderRecords();
+  showToast('✓ Sample data loaded');
+}
+
+function exportAllRecords() {
+  const records = getRecords();
+  if (records.length === 0) { showToast('No records to export'); return; }
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'astrochat_archive.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Archive exported');
+}
+
+// Load URL params if coming from another page
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('name')) {
+    // Auto-populate from incoming data
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkUrlParams();
+  renderRecords();
+});
+</script>
+</body></html>

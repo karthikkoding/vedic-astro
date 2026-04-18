@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Celestial Observer | Visualizer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error-container": "#93000a",
+              "on-primary-container": "#572000",
+              "on-primary": "#561f00",
+              "surface-container-highest": "#35343b",
+              "on-tertiary-fixed": "#001d35",
+              "secondary-fixed": "#ffdbcc",
+              "surface-container-low": "#1b1b22",
+              "on-primary-fixed-variant": "#7a3000",
+              "tertiary": "#9ccaff",
+              "primary-fixed": "#ffdbcc",
+              "tertiary-fixed": "#d0e4ff",
+              "tertiary-container": "#059eff",
+              "inverse-primary": "#a04100",
+              "on-secondary-fixed-variant": "#783207",
+              "on-tertiary-container": "#003357",
+              "secondary-container": "#7b3409",
+              "on-surface-variant": "#e2bfb0",
+              "on-primary-fixed": "#351000",
+              "surface-container-high": "#2a2930",
+              "on-tertiary-fixed-variant": "#00497b",
+              "inverse-surface": "#e4e1ea",
+              "surface-bright": "#393840",
+              "error": "#ffb4ab",
+              "on-error-container": "#ffdad6",
+              "on-background": "#e4e1ea",
+              "on-secondary-container": "#ffa173",
+              "primary-container": "#ff6b00",
+              "surface-dim": "#131319",
+              "surface-container": "#1f1f26",
+              "on-secondary": "#561f00",
+              "primary": "#ffb693",
+              "tertiary-fixed-dim": "#9ccaff",
+              "on-surface": "#e4e1ea",
+              "on-tertiary": "#003257",
+              "primary-fixed-dim": "#ffb693",
+              "inverse-on-surface": "#303037",
+              "secondary": "#ffb693",
+              "on-secondary-fixed": "#351000",
+              "background": "#131319",
+              "surface": "#131319",
+              "secondary-fixed-dim": "#ffb693",
+              "surface-tint": "#ffb693",
+              "on-error": "#690005",
+              "surface-variant": "#35343b",
+              "outline": "#a98a7d",
+              "outline-variant": "#5a4136",
+              "surface-container-lowest": "#0e0e14"
+            },
+            fontFamily: {
+              "headline": ["Space Grotesk"],
+              "body": ["Space Grotesk"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        font-size: 20px;
+      }
+      .star-field {
+        background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+        background-size: 40px 40px;
+      }
+      .chart-glow {
+        box-shadow: 0 0 60px -15px rgba(255, 107, 0, 0.2);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-white overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-[#131319] dark:bg-[#131319] border-b border-white/10 shadow-[0_0_20px_rgba(255,107,0,0.1)] flex items-center justify-between px-6 h-16 w-full z-50 fixed top-0">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-orange-500" data-icon="settings_input_antenna">settings_input_antenna</span>
+<h1 class="font-['Space_Grotesk'] uppercase tracking-[0.05em] text-xs font-bold text-orange-500">Celestial Observer</h1>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex gap-4">
+<a href="index.html" class="text-orange-400 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-white/5 px-3 py-1 transition-colors">Visualizer</a>
+<a href="ephemeris.html" class="text-slate-400 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-white/5 px-3 py-1 transition-colors">Ephemeris</a>
+<a href="oracle.html" class="text-slate-400 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-white/5 px-3 py-1 transition-colors">Oracle</a>
+<a href="archive.html" class="text-slate-400 font-['Space_Grotesk'] text-xs font-bold uppercase tracking-widest hover:bg-white/5 px-3 py-1 transition-colors">Archive</a>
+</div>
+<div class="flex items-center gap-2">
+<button class="bg-primary-container text-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-tighter flex items-center gap-2 active:scale-95 duration-150">
+<span>Sync Now</span>
+<span class="material-symbols-outlined !text-[14px]" data-icon="sync">sync</span>
+</button>
+</div>
+</div>
+</header>
+<main class="pt-16 pb-24 min-h-screen star-field relative">
+<!-- Dashboard Content -->
+<div class="max-w-[1600px] mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left Column: Controls & Data -->
+<aside class="lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
+<!-- Action Card -->
+<div class="bg-surface-container-low p-6 border-l-2 border-primary-container">
+<h2 class="font-headline text-[10px] uppercase tracking-[0.2em] text-tertiary mb-4">Observation Protocol</h2>
+<div class="flex flex-col gap-3">
+<button class="w-full bg-surface-container-high hover:bg-surface-container-highest border border-white/5 text-left p-4 transition-all group">
+<div class="flex justify-between items-center mb-1">
+<span class="text-xs font-bold tracking-widest uppercase">New Chart</span>
+<span class="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform" data-icon="add_circle">add_circle</span>
+</div>
+<p class="text-[10px] text-slate-500 uppercase tracking-tighter">Initialize celestial coordinates</p>
+</button>
+<button class="w-full bg-surface-container-high hover:bg-surface-container-highest border border-white/5 text-left p-4 transition-all group">
+<div class="flex justify-between items-center mb-1">
+<span class="text-xs font-bold tracking-widest uppercase">Export Data</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="ios_share">ios_share</span>
+</div>
+<p class="text-[10px] text-slate-500 uppercase tracking-tighter">CSV / JSON Telemetry</p>
+</button>
+</div>
+</div>
+<!-- Planet List (Expandable) -->
+<div class="bg-surface-container-low overflow-hidden">
+<div class="p-4 border-b border-white/5 flex justify-between items-center bg-surface-container-high">
+<h2 class="font-headline text-[10px] uppercase tracking-[0.2em] text-tertiary">Planetary Telemetry</h2>
+<span class="text-[10px] text-primary bg-primary/10 px-2 py-0.5">LIVE</span>
+</div>
+<div class="divide-y divide-white/5 max-h-[500px] overflow-y-auto custom-scrollbar">
+<!-- Sun -->
+<div class="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="light_mode">light_mode</span>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest">Sun</div>
+<div class="text-[10px] text-slate-500 font-mono">24° Tau 45'</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-bold text-tertiary uppercase">11th House</div>
+<div class="text-[8px] text-slate-600 uppercase">Direct</div>
+</div>
+</div>
+<!-- Moon -->
+<div class="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400" data-icon="dark_mode">dark_mode</span>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest">Moon</div>
+<div class="text-[10px] text-slate-500 font-mono">12° Leo 18'</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-bold text-tertiary uppercase">2nd House</div>
+<div class="text-[8px] text-slate-600 uppercase">Direct</div>
+</div>
+</div>
+<!-- Mercury -->
+<div class="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400" data-icon="astrophotography_mode">astrophotography_mode</span>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest">Mercury</div>
+<div class="text-[10px] text-slate-500 font-mono">05° Gem 30'</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-bold text-primary-container uppercase">12th House</div>
+<div class="text-[8px] text-primary-container/70 uppercase">Retrograde</div>
+</div>
+</div>
+<!-- Mars -->
+<div class="p-4 flex items-center justify-between hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400" data-icon="flare">flare</span>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest">Mars</div>
+<div class="text-[10px] text-slate-500 font-mono">29° Ari 12'</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-bold text-tertiary uppercase">10th House</div>
+<div class="text-[8px] text-slate-600 uppercase">Direct</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Middle Column: Main Visualizer -->
+<section class="lg:col-span-6 flex flex-col gap-6 order-1 lg:order-2">
+<div class="relative bg-surface-container-lowest chart-glow border border-white/5 aspect-square flex flex-col items-center justify-center overflow-hidden">
+<!-- Visualizer Controls Top -->
+<div class="absolute top-6 left-6 right-6 flex justify-between items-center z-10">
+<div class="bg-[#131319]/80 backdrop-blur-md p-1 border border-white/10 flex">
+<button class="px-4 py-1 text-[10px] font-bold uppercase tracking-widest bg-primary-container text-on-primary-container transition-all">2D View</button>
+<button class="px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-all">3D Orbit</button>
+</div>
+<div class="flex gap-2">
+<button class="p-2 bg-[#131319]/80 backdrop-blur-md border border-white/10 text-slate-400 hover:text-primary transition-all">
+<span class="material-symbols-outlined" data-icon="fullscreen">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- The Celestial Wheel -->
+<div class="relative w-4/5 h-4/5 flex items-center justify-center">
+<!-- Outer Ecliptic Ring -->
+<div class="absolute inset-0 border-[0.5px] border-outline-variant/30 rounded-full"></div>
+<!-- Sign Markers -->
+<div class="absolute inset-0 rotate-15 opacity-40">
+<div class="w-full h-full border-dashed border border-tertiary/20 rounded-full"></div>
+</div>
+<!-- Core SVG Chart -->
+<svg class="w-full h-full drop-shadow-[0_0_15px_rgba(255,107,0,0.15)]" viewbox="0 0 400 400">
+<!-- Ecliptic divisions -->
+<circle class="text-outline-variant/40" cx="200" cy="200" fill="none" r="180" stroke="currentColor" stroke-width="0.5"></circle>
+<circle class="text-outline-variant/40" cx="200" cy="200" fill="none" r="140" stroke="currentColor" stroke-width="0.5"></circle>
+<!-- Aspect Lines -->
+<line class="text-tertiary" stroke="currentColor" stroke-width="0.5" style="filter: blur(0.5px)" x1="120" x2="280" y1="120" y2="280"></line>
+<line class="text-primary-container" stroke="currentColor" stroke-width="0.5" style="filter: blur(0.5px)" x1="80" x2="320" y1="200" y2="200"></line>
+<line class="text-tertiary" stroke="currentColor" stroke-width="0.5" style="filter: blur(0.5px)" x1="150" x2="250" y1="340" y2="60"></line>
+<!-- Planet Points (Outer - Transits) -->
+<circle class="fill-primary-container" cx="200" cy="25" r="4"></circle> <!-- Sun -->
+<circle class="fill-slate-400" cx="340" cy="110" r="3"></circle> <!-- Moon -->
+<circle class="fill-tertiary" cx="50" cy="230" r="3"></circle> <!-- Jupiter -->
+<!-- Planet Points (Inner - Birth) -->
+<circle class="fill-primary-container opacity-50" cx="200" cy="90" r="4"></circle>
+<circle class="fill-slate-400 opacity-50" cx="290" cy="200" r="3"></circle>
+<!-- Center Point -->
+<circle class="fill-white" cx="200" cy="200" r="2"></circle>
+<circle class="text-white/20" cx="200" cy="200" fill="none" r="20" stroke="currentColor" stroke-dasharray="2 4" stroke-width="0.5"></circle>
+</svg>
+<!-- HUD Readout (Overlaid on Visualizer) -->
+<div class="absolute bottom-10 left-10 text-left pointer-events-none">
+<div class="font-headline text-2xl font-bold tracking-tighter text-white">40° 42' N</div>
+<div class="text-[10px] uppercase tracking-[0.3em] text-slate-500">Geographic Lat</div>
+</div>
+<div class="absolute top-1/2 right-4 -translate-y-1/2 flex flex-col items-center gap-1 pointer-events-none">
+<div class="h-16 w-[1px] bg-gradient-to-b from-transparent via-primary to-transparent"></div>
+<div class="text-[8px] vertical-text uppercase tracking-widest text-primary">Zenith Alignment</div>
+<div class="h-16 w-[1px] bg-gradient-to-b from-primary via-primary to-transparent"></div>
+</div>
+</div>
+<!-- Date/Time Scrubber -->
+<div class="absolute bottom-0 left-0 right-0 bg-[#131319]/90 backdrop-blur-xl border-t border-white/5 p-4">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400" data-icon="schedule">schedule</span>
+<span class="text-[10px] font-mono tracking-widest uppercase">2024-05-24 14:32:01 UTC</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-400 hover:text-white" data-icon="fast_rewind">fast_rewind</button>
+<button class="material-symbols-outlined text-primary-container scale-125" data-icon="pause_circle">pause_circle</button>
+<button class="material-symbols-outlined text-slate-400 hover:text-white" data-icon="fast_forward">fast_forward</button>
+</div>
+</div>
+<div class="relative w-full h-8 flex items-center group">
+<div class="absolute inset-x-0 h-[1px] bg-white/10"></div>
+<div class="absolute left-1/4 right-1/2 h-[2px] bg-primary shadow-[0_0_8px_rgba(255,182,147,0.5)]"></div>
+<div class="absolute left-1/2 w-0.5 h-6 bg-primary-container z-10"></div>
+<!-- Minute markers -->
+<div class="flex justify-between w-full px-1">
+<div class="w-[1px] h-2 bg-white/20"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-2 bg-white/20"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-1 bg-white/10"></div>
+<div class="w-[1px] h-2 bg-white/20"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Metadata & Aspects -->
+<aside class="lg:col-span-3 flex flex-col gap-6 order-3">
+<!-- Aspect Grid -->
+<div class="bg-surface-container-low p-6">
+<h2 class="font-headline text-[10px] uppercase tracking-[0.2em] text-tertiary mb-4">Major Aspects</h2>
+<div class="space-y-4">
+<div class="flex items-center gap-4 group">
+<div class="w-8 h-8 flex items-center justify-center bg-tertiary/10 border border-tertiary/20 text-tertiary">
+<span class="material-symbols-outlined !text-[16px]" data-icon="join_inner">join_inner</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<span class="text-[10px] font-bold uppercase tracking-tighter">Sun Trine Moon</span>
+<span class="text-[10px] text-tertiary font-mono">0° 42'</span>
+</div>
+<div class="w-full bg-white/5 h-[1px]">
+<div class="bg-tertiary h-full w-[90%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 group">
+<div class="w-8 h-8 flex items-center justify-center bg-primary-container/10 border border-primary-container/20 text-primary-container">
+<span class="material-symbols-outlined !text-[16px]" data-icon="square">square</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<span class="text-[10px] font-bold uppercase tracking-tighter">Mars Square Pluto</span>
+<span class="text-[10px] text-primary-container font-mono">2° 15'</span>
+</div>
+<div class="w-full bg-white/5 h-[1px]">
+<div class="bg-primary-container h-full w-[60%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 group">
+<div class="w-8 h-8 flex items-center justify-center bg-slate-500/10 border border-slate-500/20 text-slate-500">
+<span class="material-symbols-outlined !text-[16px]" data-icon="change_history">change_history</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<span class="text-[10px] font-bold uppercase tracking-tighter">Ven Opp Sat</span>
+<span class="text-[10px] text-slate-500 font-mono">5° 11'</span>
+</div>
+<div class="w-full bg-white/5 h-[1px]">
+<div class="bg-slate-500 h-full w-[30%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Ephemeris Snapshot -->
+<div class="bg-surface-container-low p-6 flex-1">
+<h2 class="font-headline text-[10px] uppercase tracking-[0.2em] text-tertiary mb-4">Instrument Calibration</h2>
+<div class="grid grid-cols-2 gap-4">
+<div class="p-3 border border-white/5 bg-surface-container-high">
+<div class="text-[8px] text-slate-500 uppercase mb-1">Sidereal Time</div>
+<div class="text-xs font-mono font-bold">14:22:10</div>
+</div>
+<div class="p-3 border border-white/5 bg-surface-container-high">
+<div class="text-[8px] text-slate-500 uppercase mb-1">Delta T</div>
+<div class="text-xs font-mono font-bold">+69.2s</div>
+</div>
+<div class="p-3 border border-white/5 bg-surface-container-high col-span-2">
+<div class="text-[8px] text-slate-500 uppercase mb-1">House System</div>
+<div class="text-xs font-bold uppercase tracking-widest">Placidus (Standard)</div>
+</div>
+</div>
+<div class="mt-8 border-t border-white/5 pt-4">
+<div class="relative overflow-hidden group">
+<img class="w-full h-32 object-cover opacity-30 group-hover:opacity-50 transition-opacity grayscale" data-alt="high resolution satellite view of cosmic nebula with orange and deep blue gas clouds and distant stars" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpapd2EWKCPtGEXsYBYMziewfwWnRMWO8qNVb8Qkvzset8WqqYkjom9OYcgUpcZCKQPYEICI3T2uuMjVQqS57qyk0zdWXx-e8FyQW7iPj8Q09E3SdkU2rO-hfgnGdvapc5TqDFbIMdHCKIPP7bjAfoR4l3kcHxfcXXHGlktq5vXywEcZC-oX6Jb03h1edDusupdkWGLcEIYEkkKHOlMw1ZOvwfiaJQyW1Tr_cdB_fYaV4_QKSGBQ8TwU7OuwnKr-NC9Zk05PDKG1M"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#131319] to-transparent"></div>
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end">
+<div>
+<div class="text-[8px] uppercase tracking-widest text-primary">Region Monitor</div>
+<div class="text-[10px] font-bold">NGC-7293 Alignment</div>
+</div>
+<span class="material-symbols-outlined !text-[14px] text-primary" data-icon="language">language</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- NavigationDrawer (Suppressed on Mobile, logic placeholder) -->
+<!-- Content logic: Filtered by relevance, typically triggered by a menu button in TopAppBar -->
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-4 pb-safe bg-[#131319]/90 backdrop-blur-xl border-t border-white/5 shadow-2xl z-50 md:hidden">
+<a class="flex flex-col items-center justify-center text-orange-500 bg-orange-500/10 rounded-sm py-1 px-3" href="index.html">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Visualizer</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all" href="ephemeris.html">
+<span class="material-symbols-outlined" data-icon="calendar_view_month">calendar_view_month</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Ephemeris</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all" href="oracle.html">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Oracle</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 hover:text-orange-300 transition-all" href="archive.html">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-['Space_Grotesk'] text-[10px] uppercase tracking-widest font-medium">Archive</span>
+</a>
+</nav>
+<!-- Custom Scrollbar Style -->
+<style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 2px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 182, 147, 0.2);
+        }
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+    </style>
+</body></html>

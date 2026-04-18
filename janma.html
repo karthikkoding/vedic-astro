@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Janma Kundli — AstroChat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="astrologyCore.js"></script>
+<script src="locationPicker.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-container-lowest":"#0e0e14","surface-container-low":"#1b1b22","surface-container":"#1f1f26",
+          "surface-container-high":"#2a2930","surface-container-highest":"#35343b","surface":"#131319",
+          "background":"#131319","on-surface":"#e4e1ea","primary":"#ffb693","primary-container":"#ff6b00",
+          "on-primary-container":"#572000","tertiary":"#9ccaff","tertiary-fixed-dim":"#9ccaff",
+          "outline":"#a98a7d","outline-variant":"#5a4136","error":"#ffb4ab","on-background":"#e4e1ea"
+        },
+        fontFamily: { headline:["Space Grotesk"], body:["Space Grotesk"], label:["Space Grotesk"] },
+        borderRadius: { DEFAULT:"0.125rem", lg:"0.25rem", xl:"0.5rem", full:"0.75rem" },
+      },
+    },
+  }
+</script>
+<style>
+  body { font-family:'Space Grotesk',sans-serif; background:#131319; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  
+  /* Animations */
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 rgba(255,107,0,0); } 50% { box-shadow:0 0 20px rgba(255,107,0,0.15); } }
+  @keyframes scanLine { 0% { transform:translateY(-100%); } 100% { transform:translateY(100vh); } }
+  @keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+  
+  .animate-fade-in { animation: fadeInUp 0.5s ease-out both; }
+  .animate-delay-1 { animation-delay: 0.1s; }
+  .animate-delay-2 { animation-delay: 0.2s; }
+  .animate-delay-3 { animation-delay: 0.3s; }
+  .animate-delay-4 { animation-delay: 0.4s; }
+  
+  .btn-glow:hover { animation: pulseGlow 1.5s ease-in-out infinite; }
+  .btn-glow:active { transform: scale(0.97); }
+  
+  .loading-shimmer { 
+    background: linear-gradient(90deg, transparent 0%, rgba(255,107,0,0.08) 50%, transparent 100%);
+    background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite;
+  }
+  
+  /* Custom date/time input styling */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.7) sepia(1) hue-rotate(-10deg) saturate(3);
+    cursor: pointer;
+  }
+  
+  /* Table row enter animation */
+  .planet-row { animation: fadeInUp 0.3s ease-out both; }
+  .planet-row:nth-child(1) { animation-delay: 0.05s; }
+  .planet-row:nth-child(2) { animation-delay: 0.10s; }
+  .planet-row:nth-child(3) { animation-delay: 0.15s; }
+  .planet-row:nth-child(4) { animation-delay: 0.20s; }
+  .planet-row:nth-child(5) { animation-delay: 0.25s; }
+  .planet-row:nth-child(6) { animation-delay: 0.30s; }
+  .planet-row:nth-child(7) { animation-delay: 0.35s; }
+  .planet-row:nth-child(8) { animation-delay: 0.40s; }
+  .planet-row:nth-child(9) { animation-delay: 0.45s; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:#131319; }
+  ::-webkit-scrollbar-thumb { background:#ff6b00; border-radius:2px; }
+
+  /* Chart style selector */
+  .chart-btn { transition: all 0.2s; }
+  .chart-btn.active { background: rgba(255,107,0,0.15); color: #ff6b00; border-color: rgba(255,107,0,0.4); }
+</style>
+</head>
+<body class="text-[#e4e1ea] min-h-screen pb-24 overflow-x-hidden">
+
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center px-6 py-4 w-full z-50 bg-[#131319] border-b border-orange-500/10 shadow-[0px_0px_20px_rgba(255,107,0,0.08)] sticky top-0">
+  <div class="flex items-center gap-2">
+    <span class="material-symbols-outlined text-orange-500">auto_awesome</span>
+    <h1 class="tracking-tight text-sm uppercase font-bold">AstroChat</h1>
+  </div>
+  <div class="text-orange-500 font-bold tracking-widest text-lg uppercase hidden md:block" id="header-page-title"></div>
+  <div class="flex gap-2">
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">share</button>
+    <button class="material-symbols-outlined text-slate-500 hover:bg-orange-500/5 transition-colors p-2 rounded">download</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-8 mb-24 lg:mb-12">
+  
+  <!-- Birth Data Input Section -->
+  <section class="bg-[#1b1b22] p-6 mb-8 border-l-2 border-[#ff6b00] animate-fade-in relative overflow-hidden">
+    <div class="absolute inset-0 loading-shimmer pointer-events-none opacity-0 transition-opacity duration-300" id="loading-overlay"></div>
+    
+    <div class="flex items-center gap-2 mb-5">
+      <span class="w-2 h-2 bg-[#ff6b00] rounded-full animate-pulse"></span>
+      <span class="text-[10px] tracking-[0.2em] text-[#9ccaff] font-bold uppercase">Birth Data Input Module</span>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="space-y-1.5">
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase">Subject Name</label>
+        <div class="flex items-center gap-2 bg-[#0e0e14] p-3 border border-[#5a4136]/30 focus-within:border-[#ff6b00]/50 transition-all rounded-sm">
+          <span class="material-symbols-outlined text-sm text-[#ffb693]">person</span>
+          <input id="input-name" class="bg-transparent border-none text-[#e4e1ea] focus:ring-0 focus:outline-none p-0 text-sm font-medium w-full uppercase placeholder:text-[#5a4136]" type="text" value="ARYAN SHARMA" placeholder="FULL NAME"/>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase">Birth Date</label>
+        <div class="flex items-center gap-2 bg-[#0e0e14] p-3 border border-[#5a4136]/30 focus-within:border-[#ff6b00]/50 transition-all rounded-sm">
+          <span class="material-symbols-outlined text-sm text-[#ffb693]">calendar_today</span>
+          <input id="input-dob" class="bg-transparent border-none text-[#e4e1ea] focus:ring-0 focus:outline-none p-0 text-sm font-medium w-full" type="date" value="1992-10-14"/>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase">Birth Time</label>
+        <div class="flex items-center gap-2 bg-[#0e0e14] p-3 border border-[#5a4136]/30 focus-within:border-[#ff6b00]/50 transition-all rounded-sm">
+          <span class="material-symbols-outlined text-sm text-[#ffb693]">schedule</span>
+          <input id="input-tob" class="bg-transparent border-none text-[#e4e1ea] focus:ring-0 focus:outline-none p-0 text-sm font-medium w-full" type="time" value="08:42" step="1"/>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-[10px] tracking-widest text-[#a98a7d] font-bold uppercase">Birth Place</label>
+        <div id="loc-picker"></div>
+      </div>
+    </div>
+    
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <span class="text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">Chart Style:</span>
+        <div class="flex gap-2">
+          <button id="btn-north" class="chart-btn active text-[10px] px-3 py-1.5 border border-white/10 uppercase tracking-wider font-bold rounded-sm" onclick="setChartStyle('north')">North Indian</button>
+          <button id="btn-south" class="chart-btn text-[10px] px-3 py-1.5 border border-white/10 text-slate-400 uppercase tracking-wider font-bold rounded-sm" onclick="setChartStyle('south')">South Indian</button>
+        </div>
+      </div>
+      <button onclick="recalculate()" class="btn-glow bg-[#ff6b00] text-[#572000] px-8 py-3 font-bold tracking-wider text-xs uppercase flex items-center gap-2 rounded-sm transition-all hover:brightness-110">
+        <span class="material-symbols-outlined text-sm">autorenew</span>
+        Generate Kundli
+      </button>
+    </div>
+  </section>
+
+  <!-- Ascendant & Lagna Info Bar -->
+  <div class="flex flex-wrap items-center gap-6 mb-8 animate-fade-in animate-delay-1" id="lagna-bar">
+    <div class="flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-[#ff6b00]"></span>
+      <span class="text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">Lagna</span>
+      <span id="asc-sign" class="text-lg font-bold text-[#ffb693]">—</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">Degree</span>
+      <span id="asc-degree" class="text-sm font-mono text-[#9ccaff]">—</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">Moon Rashi</span>
+      <span id="moon-rashi" class="text-sm font-bold text-[#9ccaff]">—</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">Nakshatra</span>
+      <span id="moon-nakshatra" class="text-sm font-bold text-[#e4e1ea]">—</span>
+    </div>
+    <div class="ml-auto">
+      <span class="text-[10px] font-mono text-[#5a4136] uppercase tracking-widest">Ayanamsha: Lahiri <span id="ayanamsha-val">—</span>°</span>
+    </div>
+  </div>
+
+  <!-- Charts Layout (D1 and D9) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+    <!-- D1 Rashi Chart -->
+    <div class="bg-[#2a2930] p-6 border border-white/5 relative overflow-hidden animate-fade-in animate-delay-1">
+      <div class="flex justify-between items-end mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[#ffb693] tracking-tight">Rashi Chart</h2>
+          <p class="text-[10px] text-[#9ccaff] tracking-[0.2em] font-medium uppercase">D1 — Primary Natal</p>
+        </div>
+        <span class="text-4xl font-black text-white/5 select-none">D1</span>
+      </div>
+      <div id="d1-chart" class="w-full max-w-[400px] mx-auto aspect-square"></div>
+    </div>
+    
+    <!-- D9 Navamsha Chart -->
+    <div class="bg-[#2a2930] p-6 border border-white/5 relative overflow-hidden animate-fade-in animate-delay-2">
+      <div class="flex justify-between items-end mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-[#9ccaff] tracking-tight">Navamsha</h2>
+          <p class="text-[10px] text-[#9ccaff] tracking-[0.2em] font-medium uppercase">D9 — Fruit of Karma</p>
+        </div>
+        <span class="text-4xl font-black text-white/5 select-none">D9</span>
+      </div>
+      <div id="d9-chart" class="w-full max-w-[400px] mx-auto aspect-square"></div>
+    </div>
+  </div>
+
+  <!-- Planetary Positions Table -->
+  <section class="mb-12 animate-fade-in animate-delay-3">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-lg uppercase tracking-widest flex items-center gap-3">
+        <span class="w-8 h-[1px] bg-[#ffb693]"></span>
+        Planetary Coordinates
+      </h3>
+      <span id="coord-label" class="text-[10px] font-mono text-[#5a4136] uppercase tracking-widest">—</span>
+    </div>
+    <div class="overflow-x-auto bg-[#0e0e14] border border-white/5 rounded-sm">
+      <table class="w-full text-left border-collapse min-w-[700px]">
+        <thead>
+          <tr class="border-b border-[#5a4136]/30 text-[10px] tracking-widest text-[#a98a7d] uppercase font-bold">
+            <th class="py-4 px-4">Graha</th>
+            <th class="py-4 px-3">Longitude</th>
+            <th class="py-4 px-3">Rashi</th>
+            <th class="py-4 px-3">Nakshatra</th>
+            <th class="py-4 px-3">Pada</th>
+            <th class="py-4 px-3">Lord</th>
+            <th class="py-4 px-3 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody id="planet-table" class="text-sm font-medium">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Panchanga Metadata -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 animate-fade-in animate-delay-4" id="panchanga-grid">
+    <!-- Dynamically populated -->
+  </div>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 md:px-4 pb-4 pt-2 bg-[#131319]/90 backdrop-blur-xl border-t border-white/5" id="global-bottom-nav">
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="janma.html" href="janma.html">
+    <span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">brightness_low</span>
+    <span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">KUNDLI</span>
+  </a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="varga.html" href="varga.html">
+    <span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">timelapse</span>
+    <span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">DASHA</span>
+  </a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="gochar.html" href="gochar.html">
+    <span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">explore</span>
+    <span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">GOCHAR</span>
+  </a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="matching.html" href="matching.html">
+    <span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">join_inner</span>
+    <span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">MATCHING</span>
+  </a>
+  <a class="nav-btn flex flex-col items-center justify-center py-1 px-2 md:px-3 group text-slate-500 transition-all" data-page="archive.html" href="archive.html">
+    <span class="material-symbols-outlined mb-1 group-hover:text-orange-400 transition-all text-xl md:text-2xl">inventory_2</span>
+    <span class="text-[9px] md:text-[10px] tracking-widest font-medium uppercase">ARCHIVE</span>
+  </a>
+</nav>
+
+<!-- Ambient glow -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
+  <div class="absolute top-[10%] left-[5%] w-[400px] h-[400px] bg-[#ff6b00]/5 blur-[120px] rounded-full"></div>
+  <div class="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-[#9ccaff]/5 blur-[150px] rounded-full"></div>
+</div>
+
+<script src="nav.js"></script>
+<script>
+  let chartStyle = 'north';
+  let currentChart = null;
+  let currentNav = null;
+
+  function setChartStyle(style) {
+    chartStyle = style;
+    document.getElementById('btn-north').classList.toggle('active', style === 'north');
+    document.getElementById('btn-south').classList.toggle('active', style === 'south');
+    document.getElementById('btn-north').classList.toggle('text-slate-400', style !== 'north');
+    document.getElementById('btn-south').classList.toggle('text-slate-400', style !== 'south');
+    if (currentChart) renderCharts();
+  }
+
+  function recalculate() {
+    // Show loading state
+    const overlay = document.getElementById('loading-overlay');
+    overlay.style.opacity = '1';
+    
+    // Simulate brief calculation delay for UX feel
+    setTimeout(() => {
+      const name = document.getElementById('input-name').value;
+      const dob = document.getElementById('input-dob').value;
+      const tob = document.getElementById('input-tob').value;
+      const loc = getSelectedLocation('loc-picker');
+      
+      currentChart = generateChart(name, dob, tob, loc.name, loc);
+      currentNav = generateNavamsha(currentChart);
+      
+      renderCharts();
+      updateUI();
+      
+      overlay.style.opacity = '0';
+    }, 400);
+  }
+
+  function renderCharts() {
+    if (!currentChart) return;
+    
+    if (chartStyle === 'north') {
+      renderNorthIndianChart('d1-chart', currentChart, 'Rashi', 'D1');
+      renderNorthIndianChart('d9-chart', { ...currentChart, houses: currentNav.houses, ascendant: currentChart.ascendant }, 'Navamsha', 'D9');
+    } else {
+      renderSouthIndianChart('d1-chart', currentChart, 'D1');
+      renderSouthIndianChart('d9-chart', { ...currentChart, houses: currentNav.houses, ascendant: currentChart.ascendant }, 'D9');
+    }
+  }
+
+  function updateUI() {
+    const c = currentChart;
+    const asc = c.ascendant;
+    
+    // Lagna bar
+    document.getElementById('asc-sign').textContent = `${asc.sign.en} (${asc.sign.hi})`;
+    document.getElementById('asc-degree').textContent = `${asc.deg}° ${asc.min}' ${asc.sec}"`;
+    
+    const moon = c.planets.find(p => p.id === 'Mo');
+    document.getElementById('moon-rashi').textContent = `${moon.sign.en} (${moon.sign.hi})`;
+    document.getElementById('moon-nakshatra').textContent = `${moon.nakshatra.name} — Pada ${moon.pada}`;
+    document.getElementById('ayanamsha-val').textContent = c.ayanamsha;
+    document.getElementById('coord-label').textContent = `Lahiri Ayanamsha: ${c.ayanamsha}° • ${c.place || ''}`;
+    
+    // Planet table
+    const tbody = document.getElementById('planet-table');
+    tbody.innerHTML = '';
+    
+    c.planets.forEach((p, i) => {
+      const statusColors = {
+        'Exalted': 'text-emerald-400', 'Debilitated': 'text-red-400',
+        'Own Sign': 'text-[#ffb693]', 'Moolatrikona': 'text-[#fbbf24]', 'Neutral': 'text-slate-400'
+      };
+      const dotColors = {
+        'Su':'bg-yellow-400','Mo':'bg-slate-300','Ma':'bg-red-400','Me':'bg-emerald-400',
+        'Ju':'bg-amber-400','Ve':'bg-pink-300','Sa':'bg-slate-500','Ra':'bg-indigo-400','Ke':'bg-orange-400'
+      };
+      
+      let statusText = p.dignity;
+      if (p.isRetrograde) statusText += ' (R)';
+      if (p.isCombust) statusText += ' ⊙';
+      
+      const row = document.createElement('tr');
+      row.className = `planet-row group hover:bg-[#1b1b22] transition-colors border-b border-[#5a4136]/10 cursor-default`;
+      row.innerHTML = `
+        <td class="py-4 px-4 flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full ${dotColors[p.id] || 'bg-white'} shadow-[0_0_6px_currentColor]"></span>
+          <span class="font-bold">${p.name}</span>
+          <span class="text-[10px] text-slate-500">(${p.hi})</span>
+        </td>
+        <td class="py-4 px-3 font-mono text-[#9ccaff]">${p.deg}° ${String(p.min).padStart(2,'0')}' ${String(p.sec).padStart(2,'0')}"</td>
+        <td class="py-4 px-3">${p.sign.en} <span class="text-[10px] text-slate-500">(${p.sign.hi})</span></td>
+        <td class="py-4 px-3 font-bold tracking-tight">${p.nakshatra.name}</td>
+        <td class="py-4 px-3 text-center">${p.pada}</td>
+        <td class="py-4 px-3 text-[#a98a7d]">${p.nakshatra.lord}</td>
+        <td class="py-4 px-3 text-right text-[10px] font-bold uppercase ${statusColors[p.dignity] || 'text-slate-400'}">${statusText}</td>
+      `;
+      tbody.appendChild(row);
+    });
+    
+    // Panchanga
+    const pg = document.getElementById('panchanga-grid');
+    const pData = [
+      { label: 'Tithi', value: c.panchanga.tithi, icon: 'dark_mode' },
+      { label: 'Nakshatra', value: c.panchanga.nakshatra, icon: 'star' },
+      { label: 'Yoga', value: c.panchanga.yoga, icon: 'self_improvement' },
+      { label: 'Karana', value: c.panchanga.karana, icon: 'change_history' },
+      { label: 'Vara', value: c.panchanga.vara, icon: 'calendar_today' }
+    ];
+    pg.innerHTML = pData.map(d => `
+      <div class="bg-[#0e0e14] p-4 border border-[#5a4136]/20 hover:border-[#ff6b00]/30 transition-all group">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-symbols-outlined text-sm text-[#ff6b00] opacity-50 group-hover:opacity-100 transition-opacity">${d.icon}</span>
+          <span class="text-[9px] tracking-[0.2em] font-bold text-[#a98a7d] uppercase">${d.label}</span>
+        </div>
+        <span class="text-sm font-bold">${d.value}</span>
+      </div>
+    `).join('');
+  }
+
+  // Auto-calculate on input change
+  ['input-name','input-dob','input-tob'].forEach(id => {
+    document.getElementById(id).addEventListener('change', recalculate);
+  });
+
+  // Initial load
+  document.addEventListener('DOMContentLoaded', () => {
+    // Read URL params (from Archive links)
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('name')) document.getElementById('input-name').value = params.get('name');
+    if (params.has('dob')) document.getElementById('input-dob').value = params.get('dob');
+    if (params.has('tob')) document.getElementById('input-tob').value = params.get('tob');
+    
+    const defaultCity = params.get('pob') || 'Varanasi';
+    initLocationPicker('loc-picker', {
+      defaultCity,
+      onSelect: () => { if (currentChart) recalculate(); }
+    });
+    recalculate();
+  });
+</script>
+</body></html>
